@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Konstructify</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#2A7F76; --primary-700:#236A63;
+    --accent:#D98551; --accent-soft:#FBF3EC;
+    --ink:#1E293B; --ink-soft:#475569; --muted:#6B7280;
+    --bg:#F5F6F4; --card:#FFFFFF; --border:#EAE9E4; --border-strong:#DAD8D1;
+    --ring:rgba(42,127,118,.28);
+    --ok:#2A7F76; --danger:#C25450; --warn:#C08A3E;
+    --sidebar:#1C3A35; --sidebar-soft:#8FA6A1;
+    --c1:#2A7F76; --c2:#4C8F86; --c3:#D98551; --c4:#7C93B8; --c5:#B3846B; --c6:#5E9A8F;
+  }
+  *{ -webkit-tap-highlight-color:transparent; }
+  html{ font-size:clamp(13.5px, 0.34vw + 12.4px, 16.5px); }
+  html,body{ background:var(--bg); color:var(--ink); font-family:'IBM Plex Sans',system-ui,sans-serif; }
+  .fluid-h1{ font-size:clamp(1.5rem, 1.05rem + 1.6vw, 2.15rem); letter-spacing:-.02em; }
+  .fluid-h2{ font-size:clamp(1.05rem, 0.85rem + 0.7vw, 1.3rem); }
+  .mono{ font-family:'IBM Plex Mono',monospace; font-feature-settings:"tnum"; }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background:#cfccc5; border-radius:8px; border:2px solid var(--bg); }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:14px; }
+  .card-pad{ padding:20px; }
+  .label{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+  .input{ width:100%; padding:9px 12px; border:1px solid var(--border-strong); border-radius:10px; font-size:14px; background:#fff; color:var(--ink); outline:none; transition:border-color .15s, box-shadow .15s; }
+  .input:focus{ border-color:var(--primary); box-shadow:0 0 0 3px var(--ring); }
+  select.input{ appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; padding-right:32px; }
+  .btn{ display:inline-flex; align-items:center; gap:7px; padding:9px 15px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:background .18s,border-color .18s,color .18s,box-shadow .18s; }
+  .btn-p{ background:var(--primary); color:#fff; } .btn-p:hover{ background:var(--primary-700); }
+  .btn-s{ background:#fff; color:var(--ink-soft); border-color:var(--border-strong); } .btn-s:hover{ background:#faf9f7; border-color:#c3bfb7; }
+  .btn-d{ background:#fff; color:var(--danger); border-color:#f0c9c9; } .btn-d:hover{ background:#fef2f2; }
+  .btn-ghost{ background:transparent; color:var(--muted); } .btn-ghost:hover{ color:var(--ink); background:#eeece7; }
+  .chip{ display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid transparent; }
+  table{ width:100%; border-collapse:separate; border-spacing:0; }
+  thead th{ text-align:left; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; padding:11px 14px; background:#fbfaf8; border-bottom:1px solid var(--border); }
+  tbody td{ font-size:14px; color:var(--ink-soft); padding:13px 14px; border-bottom:1px solid #f1efeb; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr{ transition:background .12s; } tbody tr:hover{ background:#fbfaf8; }
+  .link{ color:var(--primary); font-weight:600; cursor:pointer; } .link:hover{ text-decoration:underline; }
+  .overflow-x-auto{ -webkit-overflow-scrolling:touch; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes pop{ from{opacity:0; transform:scale(.96) translateY(6px);} to{opacity:1; transform:scale(1) translateY(0);} }
+  @keyframes overlayIn{ from{opacity:0;} to{opacity:1;} }
+  @keyframes barGrow{ from{width:0;} }
+  .page{ animation:fadeUp .32s cubic-bezier(.22,.61,.36,1); }
+  .modal-card{ animation:pop .22s cubic-bezier(.22,.61,.36,1); }
+  .overlay{ animation:overlayIn .18s ease-out; }
+  .bar-fill{ animation:barGrow .7s cubic-bezier(.22,.61,.36,1); }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; } }
+  @media (max-width:640px){
+    .modal-body .grid{ grid-template-columns:1fr !important; }
+    select.input, input.input{ font-size:16px; }
+    thead th, tbody td{ padding:11px 10px; }
+    .card-pad{ padding:16px; }
+  }
+  /* ---- scroll reveal ---- */
+  .reveal{ opacity:0; transform:translateY(26px); transition:opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1); will-change:opacity,transform; }
+  .reveal.in{ opacity:1; transform:none; }
+  .reveal-scale{ opacity:0; transform:scale(.94); transition:opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1); }
+  .reveal-scale.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .reveal,.reveal-scale{ opacity:1 !important; transform:none !important; } }
+
+  /* ---- premium display type ---- */
+  .display{ font-weight:700; letter-spacing:-.03em; line-height:1.02; font-size:clamp(2.4rem, 1.4rem + 5.2vw, 5.2rem); }
+  .display-sm{ font-weight:700; letter-spacing:-.025em; line-height:1.06; font-size:clamp(1.9rem, 1.2rem + 3vw, 3.2rem); }
+  .lead{ font-size:clamp(1.05rem, .95rem + .7vw, 1.4rem); line-height:1.5; color:var(--ink-soft); }
+  .eyebrow{ font-size:.8rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--primary); }
+
+  /* ---- landing ---- */
+  .lnav{ transition:background .3s, box-shadow .3s, border-color .3s; }
+  .lnav.solid{ background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+  .grid-tex{ background-image:linear-gradient(rgba(42,127,118,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(42,127,118,.06) 1px,transparent 1px); background-size:52px 52px; }
+  .glass{ background:rgba(255,255,255,.7); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.6); }
+  .lift{ transition:transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s; }
+  .lift:hover{ transform:translateY(-6px); box-shadow:0 24px 48px -24px rgba(28,58,53,.35); }
+  .mockup-shadow{ box-shadow:0 40px 80px -32px rgba(28,58,53,.45), 0 8px 24px -12px rgba(28,58,53,.25); }
+  .sheen{ background:linear-gradient(135deg,#ffffff 0%,#F5F6F4 100%); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useRef, useEffect, createContext, useContext } = React;
+
+function Reveal({children,delay=0,className='',variant='reveal',style}){
+  const ref=useRef(null);
+  useEffect(()=>{const el=ref.current;if(!el)return;
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){el.style.transitionDelay=delay+'ms';el.classList.add('in');io.unobserve(el);}});},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    io.observe(el);return ()=>io.disconnect();},[delay]);
+  return <div ref={ref} className={variant+' '+className} style={style}>{children}</div>;
+}
+function CountUp({to,suffix='',prefix='',dur=1400,decimals=0}){
+  const ref=useRef(null); const [v,setV]=useState(0); const done=useRef(false);
+  useEffect(()=>{const el=ref.current;if(!el)return;
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&!done.current){done.current=true;
+      const t0=performance.now();const step=(t)=>{const p=Math.min(1,(t-t0)/dur);const ease=1-Math.pow(1-p,3);setV(to*ease);if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);io.unobserve(el);}});},{threshold:.4});
+    io.observe(el);return ()=>io.disconnect();},[to,dur]);
+  return <span ref={ref}>{prefix}{v.toLocaleString('en-IN',{maximumFractionDigits:decimals,minimumFractionDigits:decimals})}{suffix}</span>;
+}
+
+const I = {
+  grid:"M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+  folder:"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  check:"M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11",
+  box:"M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8",
+  layers:"M12 2l9 5-9 5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5",
+  clipboard:"M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2",
+  truck:"M1 3h15v13H1zM16 8h4l3 3v5h-7M5.5 18.5A1.5 1.5 0 1 0 5.5 21a1.5 1.5 0 0 0 0-2.5zM18.5 18.5A1.5 1.5 0 1 0 18.5 21a1.5 1.5 0 0 0 0-2.5z",
+  cart:"M9 22a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM20 22a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6",
+  receipt:"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1V2l-2 1-2-1-2 1-2-1-2 1-2-1zM8 7h8M8 11h8M8 15h5",
+  wallet:"M20 12V8H6a2 2 0 0 1 0-4h12v4M4 6v12a2 2 0 0 0 2 2h14v-4M18 12a2 2 0 0 0 0 4h4v-4z",
+  hardhat:"M2 18a10 10 0 0 1 20 0M4 18v-2M20 18v-2M12 4v4M9 8a4 4 0 0 1 6 0M2 18h20v2H2z",
+  calendar:"M8 2v4M16 2v4M3 8h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+  chart:"M3 3v18h18M7 14l3-4 3 3 5-7",
+  bell:"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
+  users:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+  menu:"M3 6h18M3 12h18M3 18h18", x:"M18 6L6 18M6 6l12 12",
+  logout:"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+  back:"M19 12H5M12 19l-7-7 7-7", plus:"M12 5v14M5 12h14",
+  alert:"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01",
+  trend:"M23 6l-9.5 9.5-5-5L1 18M17 6h6v6", clock:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+  download:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
+  shield:"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
+  lock:"M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zM7 11V7a5 5 0 0 1 10 0v4",
+  user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  mail:"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6",
+};
+const Icon = ({d,s=18}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>;
+
+let _id=1000; const uid=()=>'id'+(++_id);
+const inr=(n)=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const today=new Date(); const daysAgo=(d)=>new Date(today.getTime()-d*86400000);
+const fmt=(d)=>new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'});
+const rs=(n)=>'Rs. '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+
+// sheets: [{name, rows:[[...]]}]
+function exportExcel(filename,sheets){
+  try{
+    if(!window.XLSX){alert('Excel library still loading, please retry in a moment.');return;}
+    const wb=XLSX.utils.book_new();
+    sheets.forEach(s=>{const ws=XLSX.utils.aoa_to_sheet(s.rows);
+      ws['!cols']=s.rows[0].map((_,c)=>({wch:Math.min(40,Math.max(10,...s.rows.map(r=>String(r[c]==null?'':r[c]).length+2)))}));
+      XLSX.utils.book_append_sheet(wb,ws,s.name.slice(0,31));});
+    XLSX.writeFile(wb,filename);
+  }catch(e){alert('Export failed: '+e.message);}
+}
+// sections: [{name, head:[...], body:[[...]]}]
+function exportPDF(filename,title,sections){
+  try{
+    if(!window.jspdf){alert('PDF library still loading, please retry in a moment.');return;}
+    const {jsPDF}=window.jspdf; const doc=new jsPDF();
+    doc.setFontSize(16); doc.setTextColor(15,118,110); doc.text(title,14,18);
+    doc.setFontSize(9); doc.setTextColor(120); doc.text('Konstructify  ·  generated '+new Date().toLocaleString('en-IN'),14,24);
+    let y=32;
+    sections.forEach((sec,i)=>{
+      if(y>250){doc.addPage();y=20;}
+      doc.setFontSize(12); doc.setTextColor(30); doc.text(sec.name,14,y);
+      doc.autoTable({head:[sec.head],body:sec.body,startY:y+3,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[15,118,110],textColor:255},alternateRowStyles:{fillColor:[246,247,245]},margin:{left:14,right:14}});
+      y=doc.lastAutoTable.finalY+12;
+    });
+    doc.save(filename);
+  }catch(e){alert('Export failed: '+e.message);}
+}
+
+const CHIP={
+  ACTIVE:['#ecfdf5','#047857','#a7f3d0'], PLANNING:['#eff6ff','#1d4ed8','#bfdbfe'], ON_HOLD:['#fffbeb','#b45309','#fde68a'],
+  COMPLETED:['#f1f5f9','#475569','#e2e8f0'], NOT_STARTED:['#f1f5f9','#475569','#e2e8f0'], IN_PROGRESS:['#eff6ff','#1d4ed8','#bfdbfe'],
+  BLOCKED:['#fef2f2','#b91c1c','#fecaca'], PENDING:['#fffbeb','#b45309','#fde68a'], APPROVED:['#ecfdf5','#047857','#a7f3d0'],
+  REJECTED:['#fef2f2','#b91c1c','#fecaca'], PARTIALLY_APPROVED:['#fff7ed','#c2410c','#fed7aa'], DRAFT:['#f1f5f9','#475569','#e2e8f0'],
+  SENT:['#eff6ff','#1d4ed8','#bfdbfe'], DELIVERED:['#ecfdf5','#047857','#a7f3d0'], PARTIALLY_DELIVERED:['#fff7ed','#c2410c','#fed7aa'],
+  SUBMITTED:['#eff6ff','#1d4ed8','#bfdbfe'], UNDER_REVIEW:['#fffbeb','#b45309','#fde68a'], PAID:['#ecfdf5','#047857','#a7f3d0'],
+  PARTIALLY_PAID:['#fff7ed','#c2410c','#fed7aa'], OVERDUE:['#fef2f2','#b91c1c','#fecaca'],
+  PRESENT:['#ecfdf5','#047857','#a7f3d0'], ABSENT:['#fef2f2','#b91c1c','#fecaca'], HALF_DAY:['#fffbeb','#b45309','#fde68a'],
+  ADMIN:['#eef2ff','#5B6BB5','#c7d2fe'], SUPER_USER:['#eef2ff','#5B6BB5','#c7d2fe'],
+  OWNER:['#f5f3ff','#6d28d9','#ddd6fe'], PROJECT_MANAGER:['#eef2ff','#4338ca','#c7d2fe'], SITE_ENGINEER:['#ecfeff','#0e7490','#a5f3fc'],
+  STOREKEEPER:['#fffbeb','#b45309','#fde68a'], ACCOUNTANT:['#f0fdfa','#0f766e','#99f6e4'], VENDOR:['#fdf2f8','#be185d','#fbcfe8'],
+  MATERIAL_SUPPLIER:['#f0fdfa','#0f766e','#99f6e4'], LABOR_CONTRACTOR:['#fff7ed','#c2410c','#fed7aa'],
+  EQUIPMENT_RENTAL:['#eef2ff','#4338ca','#c7d2fe'], SERVICE_PROVIDER:['#f1f5f9','#475569','#e2e8f0'], CONSULTANT:['#f5f3ff','#6d28d9','#ddd6fe'],
+};
+const Chip=({s})=>{ const c=CHIP[s]||['#f1f5f9','#475569','#e2e8f0']; return <span className="chip" style={{background:c[0],color:c[1],borderColor:c[2]}}>{String(s||'').replace(/_/g,' ')}</span>; };
+const Bar=({v,color='var(--primary)'})=><div style={{height:6,background:'#eceae5',borderRadius:99,overflow:'hidden'}}><div className="bar-fill" style={{height:'100%',width:v+'%',background:color,borderRadius:99}}/></div>;
+
+function seed(){
+  const users=[
+    {id:'u1',name:'Raj Kumar',email:'owner@constructco.com',role:'OWNER'},
+    {id:'u2',name:'Priya Sharma',email:'pm@constructco.com',role:'PROJECT_MANAGER'},
+    {id:'u3',name:'Arjun Reddy',email:'engineer@constructco.com',role:'SITE_ENGINEER'},
+    {id:'u4',name:'Suresh Patel',email:'store@constructco.com',role:'STOREKEEPER'},
+    {id:'u5',name:'Anjali Mehta',email:'accounts@constructco.com',role:'ACCOUNTANT'},
+  ];
+  const projects=[
+    {id:'p1',name:'Sunrise Residency — Phase 1',clientName:'Sunrise Developers',location:'Hyderabad, TS',status:'ACTIVE',startDate:daysAgo(160),endDate:daysAgo(-200),budget:35000000,progress:32},
+    {id:'p2',name:'Green Valley Villas',clientName:'GV Estates',location:'Bengaluru, KA',status:'ACTIVE',startDate:daysAgo(90),endDate:daysAgo(-300),budget:52000000,progress:18},
+    {id:'p3',name:'Metro Mall Renovation',clientName:'City Retail Corp',location:'Pune, MH',status:'ON_HOLD',startDate:daysAgo(220),endDate:daysAgo(-20),budget:18000000,progress:65},
+  ];
+  const assignments=[...['u1','u2','u3','u4','u5'].map(u=>({id:uid(),userId:u,projectId:'p1',role:users.find(x=>x.id===u).role})),
+    {id:uid(),userId:'u2',projectId:'p2',role:'PROJECT_MANAGER'},{id:uid(),userId:'u3',projectId:'p2',role:'SITE_ENGINEER'}];
+  const tasks=[
+    {id:'t1',projectId:'p1',title:'Foundation Work',status:'COMPLETED',progress:100,isMilestone:true,plannedEnd:daysAgo(120),assignee:'Arjun Reddy'},
+    {id:'t2',projectId:'p1',title:'Ground Floor Slab',status:'COMPLETED',progress:100,plannedEnd:daysAgo(75),assignee:'Arjun Reddy'},
+    {id:'t3',projectId:'p1',title:'First Floor Structure',status:'IN_PROGRESS',progress:60,plannedEnd:daysAgo(-10),assignee:'Arjun Reddy'},
+    {id:'t4',projectId:'p1',title:'Electrical Rough-in',status:'NOT_STARTED',progress:0,plannedEnd:daysAgo(-45),assignee:'—'},
+    {id:'t5',projectId:'p2',title:'Site Clearing',status:'COMPLETED',progress:100,plannedEnd:daysAgo(60),assignee:'Arjun Reddy'},
+    {id:'t6',projectId:'p2',title:'Villa 1-4 Foundation',status:'IN_PROGRESS',progress:40,plannedEnd:daysAgo(5),assignee:'Arjun Reddy'},
+  ];
+  const materials=[
+    {id:'m1',name:'OPC 53 Grade Cement',category:'Cement',unit:'bag',defaultRate:380},
+    {id:'m2',name:'TMT Steel Bar 12mm',category:'Steel',unit:'kg',defaultRate:65},
+    {id:'m3',name:'River Sand',category:'Aggregates',unit:'cft',defaultRate:55},
+    {id:'m4',name:'20mm Aggregate',category:'Aggregates',unit:'cft',defaultRate:48},
+    {id:'m5',name:'Copper Wire 2.5sqmm',category:'Electrical',unit:'m',defaultRate:18},
+  ];
+  const siteStock=[
+    {id:uid(),projectId:'p1',materialId:'m1',current:80,min:100,reserved:0},
+    {id:uid(),projectId:'p1',materialId:'m2',current:1200,min:500,reserved:200},
+    {id:uid(),projectId:'p1',materialId:'m3',current:450,min:300,reserved:0},
+    {id:uid(),projectId:'p1',materialId:'m4',current:60,min:200,reserved:0},
+    {id:uid(),projectId:'p2',materialId:'m1',current:220,min:100,reserved:0},
+    {id:uid(),projectId:'p2',materialId:'m2',current:800,min:500,reserved:0},
+  ];
+  const vendors=[
+    {id:'v1',name:'JK Building Materials',category:'MATERIAL_SUPPLIER',contactPerson:'Vikram Singh',phone:'9988776655',gstNumber:'29ABCDE1234F1Z5',creditPeriod:45,creditLimit:500000},
+    {id:'v2',name:'Ramesh Labor Contractors',category:'LABOR_CONTRACTOR',contactPerson:'Ramesh',phone:'9123456780',gstNumber:'',creditPeriod:15,creditLimit:200000},
+    {id:'v3',name:'Deccan Steel Traders',category:'MATERIAL_SUPPLIER',contactPerson:'Imran',phone:'9000011122',gstNumber:'29XYZAB9876C1Z2',creditPeriod:30,creditLimit:800000},
+  ];
+  const materialRequests=[
+    {id:'r1',projectId:'p1',requestedBy:'Arjun Reddy',requiredDate:daysAgo(-5),status:'PENDING',notes:'Urgent for slab work',
+      items:[{id:uid(),materialId:'m1',name:'OPC 53 Grade Cement',requestedQty:150,approvedQty:null,unit:'bag'},{id:uid(),materialId:'m4',name:'20mm Aggregate',requestedQty:300,approvedQty:null,unit:'cft'}]},
+    {id:'r2',projectId:'p1',requestedBy:'Arjun Reddy',requiredDate:daysAgo(-12),status:'APPROVED',notes:'',
+      items:[{id:uid(),materialId:'m2',name:'TMT Steel Bar 12mm',requestedQty:500,approvedQty:500,unit:'kg'}]},
+    {id:'r3',projectId:'p2',requestedBy:'Arjun Reddy',requiredDate:daysAgo(-8),status:'PENDING',notes:'Foundation phase',
+      items:[{id:uid(),materialId:'m1',name:'OPC 53 Grade Cement',requestedQty:100,approvedQty:null,unit:'bag'}]},
+  ];
+  const purchaseOrders=[
+    {id:'po1',poNumber:'PO-2026-00001',projectId:'p1',vendorId:'v1',status:'DELIVERED',totalAmount:57000,createdAt:daysAgo(30),items:[{id:uid(),materialId:'m1',name:'OPC 53 Grade Cement',quantity:150,unit:'bag',unitRate:380,delivered:150}]},
+    {id:'po2',poNumber:'PO-2026-00002',projectId:'p1',vendorId:'v3',status:'SENT',totalAmount:32500,createdAt:daysAgo(6),items:[{id:uid(),materialId:'m2',name:'TMT Steel Bar 12mm',quantity:500,unit:'kg',unitRate:65,delivered:0}]},
+  ];
+  const invoices=[
+    {id:'i1',invoiceNumber:'INV-4471',projectId:'p1',vendorId:'v1',invoiceDate:daysAgo(28),creditPeriod:45,totalAmount:57000,paidAmount:57000,status:'PAID'},
+    {id:'i2',invoiceNumber:'INV-4490',projectId:'p1',vendorId:'v3',invoiceDate:daysAgo(50),creditPeriod:30,totalAmount:210000,paidAmount:0,status:'APPROVED'},
+    {id:'i3',invoiceNumber:'INV-4501',projectId:'p2',vendorId:'v1',invoiceDate:daysAgo(20),creditPeriod:45,totalAmount:96000,paidAmount:40000,status:'PARTIALLY_PAID'},
+    {id:'i4',invoiceNumber:'INV-4388',projectId:'p1',vendorId:'v2',invoiceDate:daysAgo(68),creditPeriod:15,totalAmount:145000,paidAmount:0,status:'SUBMITTED'},
+  ].map(x=>({...x,dueDate:new Date(new Date(x.invoiceDate).getTime()+x.creditPeriod*86400000)}));
+  const cashbook=[
+    {id:uid(),projectId:'p1',type:'CREDIT',amount:5000000,description:'Client milestone payment',date:daysAgo(40),reference:'RTGS'},
+    {id:uid(),projectId:'p1',type:'DEBIT',amount:57000,description:'Payment for INV-4471',date:daysAgo(10),reference:'NEFT88213'},
+    {id:uid(),projectId:'p2',type:'DEBIT',amount:40000,description:'Payment for INV-4501',date:daysAgo(4),reference:'UPI'},
+  ];
+  const workers=[
+    {id:'w1',name:'Mahesh',category:'SKILLED',laborType:'IN_HOUSE',vendor:null,baseRate:800,otRate:100},
+    {id:'w2',name:'Krishna',category:'SKILLED',laborType:'IN_HOUSE',vendor:null,baseRate:800,otRate:100},
+    {id:'w3',name:'Venkat',category:'UNSKILLED',laborType:'VENDOR',vendor:'Ramesh Labor Contractors',baseRate:500,otRate:60},
+    {id:'w4',name:'Ravi',category:'SEMI_SKILLED',laborType:'VENDOR',vendor:'Ramesh Labor Contractors',baseRate:650,otRate:80},
+  ];
+  const notifications=[
+    {id:uid(),userId:'u1',title:'New material request',message:'Indent pending approval — Sunrise Residency',isRead:false,createdAt:daysAgo(1)},
+    {id:uid(),userId:'u1',title:'Invoice overdue',message:'INV-4388 from Ramesh Labor is 53 days overdue',isRead:false,createdAt:daysAgo(0),warn:true},
+    {id:uid(),userId:'u2',title:'New invoice submitted',message:'INV-4501 from JK Building Materials — ₹96,000',isRead:false,createdAt:daysAgo(2)},
+  ];
+  const activity=[
+    {id:uid(),projectId:'p1',description:'GRN GRN-2026-00001 recorded',createdAt:daysAgo(28)},
+    {id:uid(),projectId:'p1',description:'PO PO-2026-00002 created for ₹32,500',createdAt:daysAgo(6)},
+    {id:uid(),projectId:'p1',description:'Progress log added: First floor columns cast',createdAt:daysAgo(2)},
+  ];
+  return {users,projects,assignments,tasks,materials,siteStock,vendors,materialRequests,purchaseOrders,invoices,cashbook,workers,attendance:[],notifications,activity};
+}
+
+// ---- lightweight inline SVG charts (self-contained hex colors for PNG export) ----
+const shortMoney=(n)=>{n=+n||0; if(n>=1e7)return (n/1e7).toFixed(1)+'Cr'; if(n>=1e5)return (n/1e5).toFixed(1)+'L'; if(n>=1e3)return (n/1e3).toFixed(0)+'k'; return String(Math.round(n));};
+const trunc=(s,n)=>{s=String(s); return s.length>n?s.slice(0,n)+'…':s;};
+const ChartFrame=({w,h,id,children})=><svg id={id} xmlns="http://www.w3.org/2000/svg" viewBox={'0 0 '+w+' '+h} width="100%" style={{maxWidth:w,height:'auto',display:'block',fontFamily:"'IBM Plex Sans',system-ui,sans-serif"}}>{children}</svg>;
+
+function VBar({categories,series,money,id}){
+  const w=560,h=250,padL=46,padR=12,padT=14,padB=56,ticks=4;
+  const plotW=w-padL-padR,plotH=h-padT-padB;
+  const max=Math.max(1,...categories.flatMap(c=>c.values));
+  const gw=plotW/Math.max(1,categories.length),gap=8,bw=(gw-gap)/series.length;
+  return <ChartFrame w={w} h={h} id={id}>
+    <rect x="0" y="0" width={w} height={h} fill="#ffffff"/>
+    {Array.from({length:ticks+1}).map((_,i)=>{const y=padT+plotH-(plotH*i/ticks);return <g key={i}>
+      <line x1={padL} y1={y} x2={w-padR} y2={y} stroke="#EAE9E4" strokeWidth="1"/>
+      <text x={padL-6} y={y+3} textAnchor="end" fontSize="9" fill="#6B7280">{money?shortMoney(max*i/ticks):Math.round(max*i/ticks)}</text></g>;})}
+    {categories.map((c,ci)=>{const gx=padL+gw*ci+gap/2;return <g key={ci}>
+      {c.values.map((v,si)=>{const bh=plotH*(v/max),x=gx+bw*si,y=padT+plotH-bh;
+        return <rect key={si} x={x} y={y} width={Math.max(1,bw-3)} height={Math.max(0,bh)} rx="3" fill={series[si].color}/>;})}
+      <text x={gx+(gw-gap)/2} y={h-padB+16} textAnchor="middle" fontSize="9" fill="#475569">{trunc(c.label,9)}</text></g>;})}
+    {series.map((s,i)=><g key={i}><rect x={padL+i*120} y={h-16} width="10" height="10" rx="2" fill={s.color}/><text x={padL+i*120+15} y={h-7} fontSize="10" fill="#475569">{s.name}</text></g>)}
+  </ChartFrame>;
+}
+function HBar({data,money,id}){
+  const w=560,rowH=30,padL=132,padR=64,padT=10,h=padT*2+data.length*rowH;
+  const max=Math.max(1,...data.map(d=>d.value));
+  return <ChartFrame w={w} h={h} id={id}>
+    <rect x="0" y="0" width={w} height={h} fill="#ffffff"/>
+    {data.map((d,i)=>{const y=padT+i*rowH,bw=(w-padL-padR)*(d.value/max);return <g key={i}>
+      <text x={padL-8} y={y+rowH/2+3} textAnchor="end" fontSize="10" fill="#475569">{trunc(d.label,18)}</text>
+      <rect x={padL} y={y+6} width={Math.max(2,bw)} height={rowH-14} rx="4" fill={d.color||'#2A7F76'}/>
+      <text x={padL+Math.max(2,bw)+6} y={y+rowH/2+3} fontSize="9.5" fill="#6B7280">{money?shortMoney(d.value):d.value}</text></g>;})}
+  </ChartFrame>;
+}
+function Donut({data,id}){
+  const w=560,h=230,cx=112,cy=h/2,r=82,ir=50,total=data.reduce((s,d)=>s+d.value,0)||1;
+  let a=-Math.PI/2; const arcs=data.map(d=>{const frac=d.value/total,a2=a+frac*2*Math.PI,large=frac>0.5?1:0;
+    const p=['M',cx+r*Math.cos(a),cy+r*Math.sin(a),'A',r,r,0,large,1,cx+r*Math.cos(a2),cy+r*Math.sin(a2),
+      'L',cx+ir*Math.cos(a2),cy+ir*Math.sin(a2),'A',ir,ir,0,large,0,cx+ir*Math.cos(a),cy+ir*Math.sin(a),'Z'].join(' ');
+    const o={p,color:d.color}; a=a2; return o;});
+  return <ChartFrame w={w} h={h} id={id}>
+    <rect x="0" y="0" width={w} height={h} fill="#ffffff"/>
+    {arcs.map((s,i)=><path key={i} d={s.p} fill={s.color}/>)}
+    <text x={cx} y={cy-1} textAnchor="middle" fontSize="22" fontWeight="700" fill="#1E293B">{total}</text>
+    <text x={cx} y={cy+16} textAnchor="middle" fontSize="10" fill="#6B7280">total</text>
+    {data.map((d,i)=><g key={i}><rect x="248" y={22+i*23} width="11" height="11" rx="2" fill={d.color}/><text x="266" y={32+i*23} fontSize="11" fill="#475569">{trunc(d.label,22)} ({d.value})</text></g>)}
+  </ChartFrame>;
+}
+function Chart({chart,id}){
+  if(!chart) return null;
+  if(chart.type==='vbar') return <VBar id={id} categories={chart.categories} series={chart.series} money={chart.money}/>;
+  if(chart.type==='hbar') return <HBar id={id} data={chart.data} money={chart.money}/>;
+  if(chart.type==='donut') return <Donut id={id} data={chart.data}/>;
+  return null;
+}
+function downloadChartPNG(id,filename){
+  try{
+    const svg=document.getElementById(id); if(!svg){alert('Chart not ready yet, please retry.');return;}
+    const vb=svg.viewBox&&svg.viewBox.baseVal; const w=(vb&&vb.width)||560,h=(vb&&vb.height)||240;
+    const xml=new XMLSerializer().serializeToString(svg);
+    const url='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(xml)));
+    const img=new Image(),scale=2;
+    img.onload=()=>{const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const ctx=c.getContext('2d');
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);ctx.setTransform(scale,0,0,scale,0,0);ctx.drawImage(img,0,0,w,h);
+      c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();a.remove();});};
+    img.onerror=()=>alert('Could not render chart image.');
+    img.src=url;
+  }catch(e){alert('Chart export failed: '+e.message);}
+}
+
+// ---- report datasets shared by Dashboard + Reports ----
+function buildReports(db){
+  const now=Date.now();
+  const overdue=(i)=>new Date(i.dueDate).getTime()<now&&i.status!=='PAID';
+  const portfolio=db.projects.map(p=>{const invs=db.invoices.filter(i=>i.projectId===p.id);
+    const invoiced=invs.reduce((s,i)=>s+i.totalAmount,0),paid=invs.reduce((s,i)=>s+i.paidAmount,0);
+    const margin=p.budget>0?((p.budget-invoiced)/p.budget)*100:0;
+    return {...p,invoiced,paid,out:invoiced-paid,margin,delayed:now>new Date(p.endDate).getTime()&&p.status!=='COMPLETED'};});
+  const openInv=db.invoices.filter(i=>i.status!=='PAID').map(i=>({...i,out:i.totalAmount-i.paidAmount,
+    vendor:db.vendors.find(v=>v.id===i.vendorId)?.name,project:db.projects.find(p=>p.id===i.projectId)?.name,
+    days:Math.floor((now-new Date(i.dueDate).getTime())/86400000)}));
+  const payMap={}; openInv.forEach(i=>{payMap[i.vendor]=(payMap[i.vendor]||0)+i.out;});
+  const bk={'0-30':0,'31-45':0,'46-60':0,'60+':0};
+  openInv.forEach(i=>{const d=i.days;if(d<=30)bk['0-30']+=i.out;else if(d<=45)bk['31-45']+=i.out;else if(d<=60)bk['46-60']+=i.out;else bk['60+']+=i.out;});
+  const statusColor={PAID:'#2A7F76',PARTIALLY_PAID:'#D98551',APPROVED:'#4C8F86',SUBMITTED:'#7C93B8',OVERDUE:'#C25450',UNDER_REVIEW:'#C08A3E',DRAFT:'#9AA6B2'};
+  const PAL=['#2A7F76','#4C8F86','#D98551','#7C93B8','#B3846B','#5E9A8F','#9AA6B2'];
+  const ageColor={'0-30':'#2A7F76','31-45':'#C08A3E','46-60':'#D98551','60+':'#C25450'};
+  const invData=db.invoices.map(i=>({...i,vendor:db.vendors.find(v=>v.id===i.vendorId)?.name,project:db.projects.find(p=>p.id===i.projectId)?.name}));
+  const stock=db.siteStock.map(s=>{const m=db.materials.find(x=>x.id===s.materialId),p=db.projects.find(x=>x.id===s.projectId);
+    return {project:p?.name,material:m?.name,current:s.current,unit:m?.unit,min:s.min,reserved:s.reserved,status:s.current<=s.min?'LOW':'OK',value:s.current*(m?.defaultRate||0)};});
+  const poData=db.purchaseOrders.map(po=>({...po,project:db.projects.find(p=>p.id===po.projectId)?.name,vendor:db.vendors.find(v=>v.id===po.vendorId)?.name}));
+  const invStatus={}; invData.forEach(i=>{const s=overdue(i)?'OVERDUE':i.status;invStatus[s]=(invStatus[s]||0)+1;});
+  const catCount={}; db.workers.forEach(w=>{catCount[w.category]=(catCount[w.category]||0)+1;});
+  const reports=[
+    {title:'Project Portfolio',icon:I.folder,file:'project-portfolio',data:portfolio,
+      chart:{type:'vbar',money:true,series:[{name:'Budget',color:'#7C93B8'},{name:'Invoiced',color:'#2A7F76'}],
+        categories:portfolio.map(p=>({label:p.name.replace(/ —.*/,''),values:[p.budget,p.invoiced]}))},cols:[
+      {label:'Project',get:p=>p.name},{label:'Client',get:p=>p.clientName},{label:'Status',get:p=>p.status.replace(/_/g,' ')},
+      {label:'Progress %',get:p=>p.progress,num:true},{label:'Budget',get:p=>p.budget,money:true},{label:'Invoiced',get:p=>p.invoiced,money:true},
+      {label:'Paid',get:p=>p.paid,money:true},{label:'Outstanding',get:p=>p.out,money:true},{label:'Margin %',get:p=>+p.margin.toFixed(1),num:true}]},
+    {title:'Invoice Register',icon:I.receipt,file:'invoice-register',data:invData,
+      chart:{type:'donut',data:Object.entries(invStatus).map(([k,v])=>({label:k.replace(/_/g,' '),value:v,color:statusColor[k]||'#9AA6B2'}))},cols:[
+      {label:'Invoice',get:i=>i.invoiceNumber},{label:'Vendor',get:i=>i.vendor},{label:'Project',get:i=>i.project},
+      {label:'Amount',get:i=>i.totalAmount,money:true},{label:'Paid',get:i=>i.paidAmount,money:true},{label:'Outstanding',get:i=>i.totalAmount-i.paidAmount,money:true},
+      {label:'Due Date',get:i=>fmt(i.dueDate)},{label:'Status',get:i=>overdue(i)?'OVERDUE':i.status.replace(/_/g,' ')}]},
+    {title:'Vendor Payables',icon:I.wallet,file:'vendor-payables',data:Object.entries(payMap).map(([vendor,out])=>({vendor,out})),
+      chart:{type:'hbar',money:true,data:Object.entries(payMap).map(([label,value])=>({label,value,color:'#2A7F76'}))},cols:[
+      {label:'Vendor',get:r=>r.vendor},{label:'Outstanding',get:r=>r.out,money:true}]},
+    {title:'Payables Ageing',icon:I.clock,file:'payables-ageing',data:Object.entries(bk).map(([bucket,amount])=>({bucket,amount})),
+      chart:{type:'hbar',money:true,data:Object.entries(bk).map(([k,v])=>({label:k+'d',value:v,color:ageColor[k]}))},cols:[
+      {label:'Ageing Bucket (days)',get:r=>r.bucket},{label:'Outstanding',get:r=>r.amount,money:true}]},
+    {title:'Material Stock',icon:I.box,file:'material-stock',data:stock,
+      chart:{type:'vbar',money:false,series:[{name:'Current',color:'#2A7F76'},{name:'Min level',color:'#D98551'}],
+        categories:stock.map(s=>({label:s.material,values:[s.current,s.min]}))},cols:[
+      {label:'Project',get:r=>r.project},{label:'Material',get:r=>r.material},{label:'Current',get:r=>r.current,num:true},{label:'Unit',get:r=>r.unit},
+      {label:'Min',get:r=>r.min,num:true},{label:'Reserved',get:r=>r.reserved,num:true},{label:'Status',get:r=>r.status},{label:'Stock Value',get:r=>r.value,money:true}]},
+    {title:'Purchase Orders',icon:I.cart,file:'purchase-orders',data:poData,
+      chart:{type:'hbar',money:true,data:poData.map(po=>({label:po.poNumber,value:po.totalAmount,color:'#4C8F86'}))},cols:[
+      {label:'PO Number',get:po=>po.poNumber},{label:'Project',get:po=>po.project},{label:'Vendor',get:po=>po.vendor},
+      {label:'Amount',get:po=>po.totalAmount,money:true},{label:'Status',get:po=>po.status.replace(/_/g,' ')},{label:'Created',get:po=>fmt(po.createdAt)}]},
+    {title:'Labour Register',icon:I.hardhat,file:'labour-register',data:db.workers,
+      chart:{type:'donut',data:Object.entries(catCount).map(([k,v],i)=>({label:k.replace(/_/g,' '),value:v,color:PAL[i%PAL.length]}))},cols:[
+      {label:'Worker',get:w=>w.name},{label:'Category',get:w=>w.category.replace(/_/g,' ')},{label:'Type',get:w=>w.laborType.replace(/_/g,' ')},
+      {label:'Vendor',get:w=>w.vendor||'In-house'},{label:'Base Rate',get:w=>w.baseRate,money:true},{label:'OT Rate',get:w=>w.otRate,money:true}]},
+  ];
+  const prep=reports.map(r=>{const head=r.cols.map(c=>c.label);
+    const aoaRows=r.data.map(row=>r.cols.map(c=>c.get(row)));
+    const pdfBody=r.data.map(row=>r.cols.map(c=>{const v=c.get(row);return c.money?rs(v):(v==null?'':String(v));}));
+    return {...r,head,aoaRows,pdfBody};});
+  return {prep,portfolio,openInv,
+    kBudget:portfolio.reduce((s,r)=>s+r.budget,0),kInv:portfolio.reduce((s,r)=>s+r.invoiced,0),kOut:openInv.reduce((s,i)=>s+i.out,0)};
+}
+function downloadAllReports(prep,kind){
+  const stamp=new Date().toISOString().split('T')[0];
+  if(kind==='excel') exportExcel('konstructify-reports-'+stamp+'.xlsx',prep.map(r=>({name:r.title,rows:[r.head,...r.aoaRows]})));
+  else exportPDF('konstructify-reports-'+stamp+'.pdf','Konstructify — All Reports',prep.map(r=>({name:r.title,head:r.head,body:r.pdfBody})));
+}
+function downloadOneReport(r,kind){
+  const stamp=new Date().toISOString().split('T')[0];
+  if(kind==='excel') exportExcel(r.file+'-'+stamp+'.xlsx',[{name:r.title,rows:[r.head,...r.aoaRows]}]);
+  else exportPDF(r.file+'-'+stamp+'.pdf',r.title,[{name:r.title,head:r.head,body:r.pdfBody}]);
+}
+
+const AppCtx=createContext(); const useApp=()=>useContext(AppCtx);
+
+function Toast({msg}){ if(!msg) return null;
+  return <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50" style={{animation:'pop .2s ease-out'}}>
+    <div className="flex items-center gap-2 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg">
+      <span style={{color:'#5eead4'}}><Icon d={I.check} s={16}/></span>{msg}</div></div>;
+}
+function Modal({open,onClose,title,sub,children,wide}){ if(!open) return null;
+  return <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4 overlay" style={{background:'rgba(15,23,42,.45)',backdropFilter:'blur(2px)'}} onClick={onClose}>
+    <div className={"modal-card bg-white w-full rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto "+(wide?'sm:max-w-2xl':'sm:max-w-lg')} onClick={e=>e.stopPropagation()} style={{border:'1px solid var(--border)'}}>
+      <div className="flex items-start justify-between px-5 py-4 border-b sticky top-0 bg-white z-10" style={{borderColor:'var(--border)'}}>
+        <div><h3 className="font-semibold text-[15px]" style={{color:'var(--ink)'}}>{title}</h3>{sub&&<p className="text-xs mt-0.5" style={{color:'var(--muted)'}}>{sub}</p>}</div>
+        <button onClick={onClose} className="btn-ghost btn" style={{padding:6}}><Icon d={I.x} s={18}/></button>
+      </div>
+      <div className="p-5 modal-body">{children}</div>
+    </div>
+  </div>;
+}
+function Header({title,sub,action}){
+  return <div className="flex items-start justify-between gap-3 mb-6 flex-wrap">
+    <div className="min-w-0"><h1 className="fluid-h1 font-bold tracking-tight" style={{color:'var(--ink)'}}>{title}</h1>
+      {sub&&<p className="text-[13px] sm:text-sm mt-1" style={{color:'var(--muted)'}}>{sub}</p>}</div>
+    {action&&<div className="shrink-0">{action}</div>}
+  </div>;
+}
+function Stat({label,value,sub,icon,tone='primary'}){
+  const tones={primary:['#2A7F76','#EAF3F1'],green:['#3F8F73','#ECF4EF'],red:['#C25450','#FaF0EF'],amber:['#C08A3E','#FaF4EA'],slate:['#5A6572','#F1F2F0']};
+  const c=tones[tone]||tones.primary;
+  return <div className="card card-pad"><div className="flex items-start justify-between">
+    <div><p className="text-[11px] font-semibold uppercase tracking-wider" style={{color:'var(--muted)'}}>{label}</p>
+      <p className="text-2xl font-bold mt-1.5 mono" style={{color:c[0]}}>{value}</p>
+      {sub&&<p className="text-xs mt-1" style={{color:'var(--muted)'}}>{sub}</p>}</div>
+    {icon&&<div className="rounded-xl flex items-center justify-center" style={{width:38,height:38,background:c[1],color:c[0]}}><Icon d={icon} s={19}/></div>}
+  </div></div>;
+}
+function Empty({icon=I.box,title='Nothing here yet',sub}){
+  return <div className="card card-pad text-center py-14">
+    <div className="mx-auto rounded-2xl flex items-center justify-center mb-3" style={{width:52,height:52,background:'#f0fdfa',color:'var(--primary)'}}><Icon d={icon} s={24}/></div>
+    <p className="font-semibold" style={{color:'var(--ink-soft)'}}>{title}</p>{sub&&<p className="text-sm mt-1" style={{color:'var(--muted)'}}>{sub}</p>}
+  </div>;
+}
+const Field=({label,children})=><div><label className="label">{label}</label>{children}</div>;
+const Tabs=({tabs,tab,setTab})=><div className="flex gap-1 mb-4 p-1 rounded-xl w-fit" style={{background:'#eeece7'}}>
+  {tabs.map(t=><button key={t} onClick={()=>setTab(t)} className="px-4 py-1.5 text-sm font-semibold capitalize rounded-lg transition-colors" style={{background:tab===t?'#fff':'transparent',color:tab===t?'var(--primary)':'var(--muted)',boxShadow:tab===t?'0 1px 2px rgba(0,0,0,.06)':'none'}}>{t}</button>)}
+</div>;
+
+function Dashboard(){
+  const {db,go}=useApp(); const now=Date.now();
+  const rows=db.projects.map(p=>{const ts=db.tasks.filter(t=>t.projectId===p.id);
+    const delayed=ts.filter(t=>t.plannedEnd&&new Date(t.plannedEnd).getTime()<now&&t.status!=='COMPLETED').length;
+    return {...p,total:ts.length,done:ts.filter(t=>t.status==='COMPLETED').length,delayed,overdue:now>new Date(p.endDate).getTime()&&p.status!=='COMPLETED'};});
+  const pending=db.materialRequests.filter(r=>r.status==='PENDING').length;
+  const overdueInv=db.invoices.filter(i=>new Date(i.dueDate).getTime()<now&&i.status!=='PAID').length;
+  const budget=db.projects.reduce((s,p)=>s+p.budget,0);
+  const {prep}=buildReports(db);
+  return <div className="page">
+    <Header title="Dashboard" sub="Portfolio overview across all active sites"/>
+    <Reveal className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <Stat label="Portfolio Value" value={'₹'+(budget/10000000).toFixed(1)+'Cr'} icon={I.trend} tone="primary"/>
+      <Stat label="Active Sites" value={rows.filter(r=>r.status==='ACTIVE').length} sub={rows.length+' total projects'} icon={I.folder} tone="green"/>
+      <Stat label="Pending Indents" value={pending} icon={I.clipboard} tone="amber"/>
+      <Stat label="Overdue Invoices" value={overdueInv} icon={I.alert} tone="red"/>
+    </Reveal>
+    <Reveal delay={80}><div className="card mb-6">
+      <div className="px-5 py-4 border-b flex items-center justify-between" style={{borderColor:'var(--border)'}}>
+        <h2 className="font-semibold" style={{color:'var(--ink)'}}>Projects</h2>
+        <button className="btn btn-s text-xs" onClick={()=>go('projects')}>View all</button>
+      </div>
+      <div className="overflow-x-auto"><table>
+        <thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Progress</th><th>Tasks</th><th>Delayed</th><th>Deadline</th></tr></thead>
+        <tbody>{rows.map(p=><tr key={p.id}>
+          <td><span className="link" onClick={()=>go('project',p.id)}>{p.name}</span><div className="text-xs mt-0.5" style={{color:'var(--muted)'}}>{p.location}</div></td>
+          <td>{p.clientName}</td><td><Chip s={p.status}/></td>
+          <td style={{minWidth:130}}><Bar v={p.progress}/><span className="text-xs mono mt-1 inline-block" style={{color:'var(--muted)'}}>{p.progress}%</span></td>
+          <td className="mono">{p.done}/{p.total}</td>
+          <td>{p.delayed>0?<span className="mono font-semibold" style={{color:'var(--danger)'}}>{p.delayed}</span>:<span className="mono" style={{color:'var(--muted)'}}>0</span>}</td>
+          <td><span className={p.overdue?'font-semibold':''} style={{color:p.overdue?'var(--danger)':'var(--ink-soft)'}}>{fmt(p.endDate)}</span></td>
+        </tr>)}</tbody>
+      </table></div>
+    </div></Reveal>
+    <Reveal delay={140}><div className="card">
+      <div className="px-5 py-4 border-b flex items-center justify-between gap-3 flex-wrap" style={{borderColor:'var(--border)'}}>
+        <div className="flex items-center gap-2.5"><span style={{color:'var(--primary)'}}><Icon d={I.chart} s={18}/></span><h2 className="font-semibold" style={{color:'var(--ink)'}}>Reports</h2></div>
+        <div className="flex gap-2">
+          <button className="btn btn-s text-xs" onClick={()=>downloadAllReports(prep,'excel')}><Icon d={I.download} s={14}/>All · Excel</button>
+          <button className="btn btn-s text-xs" onClick={()=>downloadAllReports(prep,'pdf')}><Icon d={I.download} s={14}/>All · PDF</button>
+          <button className="btn btn-p text-xs" onClick={()=>go('reports')}>Open</button>
+        </div>
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4">
+        {prep.map(r=><div key={r.title} className="rounded-xl p-3.5 flex items-center justify-between gap-2 lift" style={{border:'1px solid var(--border)'}}>
+          <div className="flex items-center gap-2.5 min-w-0"><span className="rounded-lg flex items-center justify-center shrink-0" style={{width:32,height:32,background:'#EAF3F1',color:'var(--primary)'}}><Icon d={r.icon} s={16}/></span>
+            <div className="min-w-0"><p className="text-sm font-medium truncate" style={{color:'var(--ink)'}}>{r.title}</p><p className="text-xs mono" style={{color:'var(--muted)'}}>{r.data.length} rows</p></div></div>
+          <div className="flex gap-1 shrink-0">
+            <button className="btn btn-s" style={{padding:'5px 8px',fontSize:11}} title="Download Excel" onClick={()=>downloadOneReport(r,'excel')}>XLS</button>
+            <button className="btn btn-s" style={{padding:'5px 8px',fontSize:11}} title="Download PDF" onClick={()=>downloadOneReport(r,'pdf')}>PDF</button>
+          </div>
+        </div>)}
+      </div>
+    </div></Reveal>
+  </div>;
+}
+
+function Projects(){
+  const {db,setDb,go,toast,me}=useApp(); const [open,setOpen]=useState(false);
+  const [f,setF]=useState({name:'',clientName:'',location:'',startDate:'',endDate:'',budget:'',status:'PLANNING'});
+  const canCreate=['ADMIN','OWNER','PROJECT_MANAGER'].includes(me.role);
+  const submit=()=>{const p={id:uid(),...f,budget:+f.budget,progress:0,startDate:new Date(f.startDate),endDate:new Date(f.endDate)};
+    setDb(d=>({...d,projects:[...d.projects,p],assignments:[...d.assignments,{id:uid(),userId:me.id,projectId:p.id,role:me.role}]}));
+    toast('Project created'); setOpen(false); setF({name:'',clientName:'',location:'',startDate:'',endDate:'',budget:'',status:'PLANNING'});};
+  return <div className="page">
+    <Header title="Projects" sub="All construction projects" action={canCreate&&<button className="btn btn-p" onClick={()=>setOpen(true)}><Icon d={I.plus} s={16}/>New Project</button>}/>
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {db.projects.map(p=><div key={p.id} className="card card-pad cursor-pointer transition-all" style={{transitionDuration:'.18s'}} onClick={()=>go('project',p.id)}
+        onMouseEnter={e=>{e.currentTarget.style.boxShadow='0 8px 24px -12px rgba(15,23,42,.18)';e.currentTarget.style.transform='translateY(-2px)';}} onMouseLeave={e=>{e.currentTarget.style.boxShadow='none';e.currentTarget.style.transform='none';}}>
+        <div className="flex justify-between items-start mb-3"><h3 className="font-semibold leading-tight pr-2" style={{color:'var(--ink)'}}>{p.name}</h3><Chip s={p.status}/></div>
+        <p className="text-sm" style={{color:'var(--ink-soft)'}}>{p.clientName}</p><p className="text-xs mb-4" style={{color:'var(--muted)'}}>{p.location}</p>
+        <Bar v={p.progress}/>
+        <div className="flex justify-between text-xs mt-2 mono" style={{color:'var(--muted)'}}><span>{p.progress}% complete</span><span>{inr(p.budget)}</span></div>
+      </div>)}
+    </div>
+    <Modal open={open} onClose={()=>setOpen(false)} title="Create Project" sub="Set up a new construction site" wide>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Project name"><input className="input" required value={f.name} onChange={e=>setF({...f,name:e.target.value})}/></Field>
+          <Field label="Client"><input className="input" required value={f.clientName} onChange={e=>setF({...f,clientName:e.target.value})}/></Field>
+        </div>
+        <Field label="Location"><input className="input" required value={f.location} onChange={e=>setF({...f,location:e.target.value})}/></Field>
+        <div className="grid grid-cols-3 gap-4">
+          <Field label="Start date"><input type="date" className="input" required value={f.startDate} onChange={e=>setF({...f,startDate:e.target.value})}/></Field>
+          <Field label="End date"><input type="date" className="input" required value={f.endDate} onChange={e=>setF({...f,endDate:e.target.value})}/></Field>
+          <Field label="Budget ₹"><input type="number" className="input" required value={f.budget} onChange={e=>setF({...f,budget:e.target.value})}/></Field>
+        </div>
+        <button type="button" onClick={submit} className="btn btn-p w-full justify-center">Create Project</button>
+      </div>
+    </Modal>
+  </div>;
+}
+
+function ProjectDetail({id}){
+  const {db,go}=useApp(); const p=db.projects.find(x=>x.id===id); const[tab,setTab]=useState('overview');
+  if(!p) return <div>Not found</div>;
+  const tasks=db.tasks.filter(t=>t.projectId===id);
+  const team=db.assignments.filter(a=>a.projectId===id).map(a=>({...a,user:db.users.find(u=>u.id===a.userId)}));
+  const act=db.activity.filter(a=>a.projectId===id);
+  return <div className="page">
+    <button onClick={()=>go('projects')} className="btn btn-ghost text-sm mb-3" style={{padding:'4px 8px',marginLeft:-8}}><Icon d={I.back} s={16}/>Projects</button>
+    <Header title={p.name} sub={p.clientName+'  ·  '+p.location} action={<Chip s={p.status}/>}/>
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
+      <Stat label="Start" value={fmt(p.startDate)} tone="slate"/><Stat label="Deadline" value={fmt(p.endDate)} tone="slate"/>
+      <Stat label="Budget" value={inr(p.budget)} tone="primary"/><Stat label="Progress" value={p.progress+'%'} tone="green"/>
+    </div>
+    <Tabs tabs={['overview','team','activity']} tab={tab} setTab={setTab}/>
+    {tab==='overview'&&<div className="card"><div className="px-5 py-4 border-b" style={{borderColor:'var(--border)'}}><h3 className="font-semibold">Tasks · {tasks.length}</h3></div>
+      <div className="px-5 py-2">{tasks.map(t=><div key={t.id} className="flex justify-between items-center py-3 border-b last:border-0" style={{borderColor:'#f1efeb'}}>
+        <div><p className="text-sm font-medium" style={{color:'var(--ink)'}}>{t.title} {t.isMilestone&&<span className="chip ml-1" style={{background:'var(--accent-soft)',color:'var(--accent)'}}>Milestone</span>}</p>
+          <p className="text-xs mt-0.5" style={{color:'var(--muted)'}}>{t.assignee}</p></div><Chip s={t.status}/></div>)}</div></div>}
+    {tab==='team'&&<div className="card px-5 py-2">{team.map(a=><div key={a.id} className="flex justify-between items-center py-3 border-b last:border-0" style={{borderColor:'#f1efeb'}}>
+      <div className="flex items-center gap-3"><div className="rounded-full flex items-center justify-center text-white text-sm font-semibold" style={{width:36,height:36,background:'var(--primary)'}}>{a.user.name[0]}</div>
+        <div><p className="font-medium text-sm">{a.user.name}</p><p className="text-xs" style={{color:'var(--muted)'}}>{a.user.email}</p></div></div><Chip s={a.role}/></div>)}</div>}
+    {tab==='activity'&&<div className="card card-pad"><div className="relative pl-5">
+      <div className="absolute left-1.5 top-1 bottom-1 w-px" style={{background:'var(--border-strong)'}}/>
+      {act.map(a=><div key={a.id} className="relative pb-4 last:pb-0">
+        <div className="absolute rounded-full" style={{width:9,height:9,left:-16,top:5,background:'var(--primary)',boxShadow:'0 0 0 3px #fff'}}/>
+        <p className="text-sm" style={{color:'var(--ink-soft)'}}>{a.description}</p><p className="text-xs mt-0.5 mono" style={{color:'var(--muted)'}}>{fmt(a.createdAt)}</p></div>)}
+      {act.length===0&&<p className="text-sm" style={{color:'var(--muted)'}}>No activity yet</p>}</div></div>}
+  </div>;
+}
+
+function Tasks(){
+  const {db,setDb,toast,me}=useApp(); const [pid,setPid]=useState('');
+  const canManage=['ADMIN','OWNER','PROJECT_MANAGER','SITE_ENGINEER'].includes(me.role);
+  const rows=db.tasks.filter(t=>!pid||t.projectId===pid);
+  const setStatus=(tid,status)=>{setDb(d=>({...d,tasks:d.tasks.map(t=>t.id===tid?{...t,status,progress:status==='COMPLETED'?100:t.progress}:t)}));toast('Task updated');};
+  return <div className="page">
+    <Header title="Tasks & Milestones" sub="Track work packages across projects"/>
+    <select className="input max-w-xs mb-4" value={pid} onChange={e=>setPid(e.target.value)}><option value="">All projects</option>{db.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+    <div className="card overflow-x-auto"><table>
+      <thead><tr><th>Task</th><th>Project</th><th>Assignee</th><th>Deadline</th><th>Status</th>{canManage&&<th>Update</th>}</tr></thead>
+      <tbody>{rows.map(t=><tr key={t.id}>
+        <td className="font-medium" style={{color:'var(--ink)'}}>{t.title} {t.isMilestone&&<span className="chip ml-1" style={{background:'var(--accent-soft)',color:'var(--accent)'}}>M</span>}</td>
+        <td className="text-xs">{db.projects.find(p=>p.id===t.projectId)?.name}</td><td>{t.assignee}</td><td className="mono">{fmt(t.plannedEnd)}</td><td><Chip s={t.status}/></td>
+        {canManage&&<td><select className="input text-xs" style={{padding:'5px 8px',width:'auto'}} value={t.status} onChange={e=>setStatus(t.id,e.target.value)}>
+          {['NOT_STARTED','IN_PROGRESS','COMPLETED','BLOCKED'].map(s=><option key={s} value={s}>{s.replace(/_/g,' ')}</option>)}</select></td>}
+      </tr>)}</tbody></table></div>
+  </div>;
+}
+
+function Materials(){
+  const {db}=useApp();
+  return <div className="page"><Header title="Material Master" sub="Catalog of all materials & rates"/>
+    <div className="card overflow-x-auto"><table>
+      <thead><tr><th>Material</th><th>Category</th><th>Unit</th><th>Default Rate</th></tr></thead>
+      <tbody>{db.materials.map(m=><tr key={m.id}><td className="font-medium" style={{color:'var(--ink)'}}>{m.name}</td><td><span className="chip" style={{background:'#f1f5f9',color:'#475569'}}>{m.category}</span></td><td className="mono">{m.unit}</td><td className="mono">{inr(m.defaultRate)}</td></tr>)}</tbody>
+    </table></div></div>;
+}
+
+function Inventory(){
+  const {db,setDb,toast,me}=useApp(); const [pid,setPid]=useState(''); const [open,setOpen]=useState(false);
+  const [f,setF]=useState({projectId:'',materialId:'',usedQty:''});
+  const rows=db.siteStock.filter(s=>!pid||s.projectId===pid).map(s=>({...s,material:db.materials.find(m=>m.id===s.materialId),project:db.projects.find(p=>p.id===s.projectId)}));
+  const low=rows.filter(s=>s.current<=s.min);
+  const canRec=['ADMIN','OWNER','PROJECT_MANAGER','SITE_ENGINEER','STOREKEEPER'].includes(me.role);
+  const submit=()=>{const st=db.siteStock.find(s=>s.projectId===f.projectId&&s.materialId===f.materialId);
+    if(!st||st.current<+f.usedQty){toast('Insufficient stock');return;}
+    setDb(d=>({...d,siteStock:d.siteStock.map(s=>s===st?{...s,current:s.current-(+f.usedQty)}:s)}));
+    toast('Usage recorded · stock updated'); setOpen(false); setF({projectId:'',materialId:'',usedQty:''});};
+  return <div className="page">
+    <Header title="Inventory · Site Stock" sub="Live stock levels per site" action={canRec&&<button className="btn btn-p" onClick={()=>setOpen(true)}><Icon d={I.plus} s={16}/>Record Usage</button>}/>
+    <select className="input max-w-xs mb-4" value={pid} onChange={e=>setPid(e.target.value)}><option value="">All projects</option>{db.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+    {low.length>0&&<div className="flex items-center gap-2.5 mb-4 px-4 py-3 rounded-xl text-sm" style={{background:'#fef2f2',color:'var(--danger)',border:'1px solid #fecaca'}}>
+      <Icon d={I.alert} s={17}/><span><b>{low.length}</b> material{low.length>1?'s':''} below minimum stock level — reorder soon.</span></div>}
+    <div className="card overflow-x-auto"><table>
+      <thead><tr><th>Material</th>{!pid&&<th>Project</th>}<th>Current</th><th>Min</th><th>Reserved</th><th>Status</th></tr></thead>
+      <tbody>{rows.map(s=>{const isLow=s.current<=s.min;return <tr key={s.id}>
+        <td className="font-medium" style={{color:'var(--ink)'}}>{s.material.name}</td>{!pid&&<td className="text-xs">{s.project.name}</td>}
+        <td className="mono font-semibold" style={{color:isLow?'var(--danger)':'var(--ink)'}}>{s.current} {s.material.unit}</td><td className="mono">{s.min}</td><td className="mono">{s.reserved}</td>
+        <td>{isLow?<Chip s="OVERDUE"/>:<Chip s="ACTIVE"/>}</td></tr>;})}</tbody>
+    </table></div>
+    <Modal open={open} onClose={()=>setOpen(false)} title="Record Material Usage" sub="Consumption is deducted from site stock">
+      <div className="space-y-4">
+        <Field label="Project"><select className="input" required value={f.projectId} onChange={e=>setF({...f,projectId:e.target.value})}><option value="">Select</option>{db.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+        <Field label="Material"><select className="input" required value={f.materialId} onChange={e=>setF({...f,materialId:e.target.value})}><option value="">Select</option>{db.materials.map(m=><option key={m.id} value={m.id}>{m.name} ({m.unit})</option>)}</select></Field>
+        <Field label="Quantity used"><input type="number" className="input" required value={f.usedQty} onChange={e=>setF({...f,usedQty:e.target.value})}/></Field>
+        <button type="button" onClick={submit} className="btn btn-p w-full justify-center">Record Usage</button>
+      </div>
+    </Modal>
+  </div>;
+}
+
+function MaterialRequests(){
+  const {db,setDb,toast,me}=useApp(); const [rev,setRev]=useState(null); const [items,setItems]=useState([]);
+  const canApprove=['ADMIN','OWNER','PROJECT_MANAGER'].includes(me.role);
+  const openReview=(r)=>{setRev(r);setItems(r.items.map(i=>({...i,approvedQty:i.requestedQty})));};
+  const approve=()=>{const all=items.every(i=>+i.approvedQty>0),some=items.some(i=>+i.approvedQty>0);
+    const status=all?'APPROVED':some?'PARTIALLY_APPROVED':'REJECTED';
+    setDb(d=>({...d,materialRequests:d.materialRequests.map(r=>r.id===rev.id?{...r,status,items:r.items.map(it=>{const m=items.find(x=>x.id===it.id);return {...it,approvedQty:+m.approvedQty};})}:r),
+      notifications:[{id:uid(),userId:me.id,title:'Request '+status.toLowerCase().replace(/_/g,' '),message:'Material request for '+db.projects.find(p=>p.id===rev.projectId).name,isRead:false,createdAt:new Date()},...d.notifications]}));
+    toast('Request '+status.toLowerCase().replace(/_/g,' ')); setRev(null);};
+  const reject=(r)=>{setDb(d=>({...d,materialRequests:d.materialRequests.map(x=>x.id===r.id?{...x,status:'REJECTED'}:x)}));toast('Request rejected');};
+  return <div className="page">
+    <Header title="Material Requests" sub="Site indents & approval workflow"/>
+    <div className="grid gap-4">{db.materialRequests.map(r=>{const proj=db.projects.find(p=>p.id===r.projectId);return <div key={r.id} className="card card-pad">
+      <div className="flex justify-between items-start mb-3 gap-3"><div className="min-w-0"><p className="font-semibold" style={{color:'var(--ink)'}}>{proj?.name}</p>
+        <p className="text-xs mt-0.5" style={{color:'var(--muted)'}}>By {r.requestedBy} · required {fmt(r.requiredDate)} · {r.items.length} items</p></div><Chip s={r.status}/></div>
+      <div className="rounded-xl overflow-hidden" style={{border:'1px solid var(--border)'}}>{r.items.map((i,ix)=><div key={i.id} className="flex justify-between px-4 py-2.5 text-sm" style={{borderTop:ix?'1px solid #f1efeb':'none'}}>
+        <span style={{color:'var(--ink-soft)'}}>{i.name}</span><span className="mono" style={{color:'var(--muted)'}}>{i.requestedQty} {i.unit}{i.approvedQty!=null&&<b style={{color:'var(--ok)'}}> → {i.approvedQty} approved</b>}</span></div>)}</div>
+      {canApprove&&r.status==='PENDING'&&<div className="flex gap-2 mt-3">
+        <button className="btn btn-p text-xs" onClick={()=>openReview(r)}><Icon d={I.check} s={14}/>Review & Approve</button>
+        <button className="btn btn-d text-xs" onClick={()=>reject(r)}><Icon d={I.x} s={14}/>Reject</button></div>}
+    </div>;})}</div>
+    <Modal open={!!rev} onClose={()=>setRev(null)} title="Review Request" sub="Adjust approved quantities before confirming">
+      <div className="space-y-3">{items.map((it,i)=><div key={it.id} className="flex items-center justify-between gap-3">
+        <span className="text-sm flex-1" style={{color:'var(--ink-soft)'}}>{it.name} <span className="mono" style={{color:'var(--muted)'}}>(req {it.requestedQty} {it.unit})</span></span>
+        <input type="number" className="input" style={{width:110}} value={it.approvedQty} onChange={e=>{const c=[...items];c[i].approvedQty=e.target.value;setItems(c);}}/></div>)}
+        <p className="text-xs" style={{color:'var(--muted)'}}>Set an item's quantity to 0 to reject just that line.</p>
+        <button className="btn btn-p w-full justify-center" onClick={approve}>Confirm Approval</button></div>
+    </Modal>
+  </div>;
+}
+
+function Vendors(){
+  const {db,setDb,toast,me}=useApp(); const [open,setOpen]=useState(false);
+  const [f,setF]=useState({name:'',category:'MATERIAL_SUPPLIER',contactPerson:'',phone:'',gstNumber:'',creditPeriod:30,creditLimit:''});
+  const canManage=['ADMIN','OWNER','PROJECT_MANAGER','ACCOUNTANT'].includes(me.role);
+  const submit=()=>{setDb(d=>({...d,vendors:[...d.vendors,{id:uid(),...f,creditPeriod:+f.creditPeriod,creditLimit:+f.creditLimit}]}));toast('Vendor added');setOpen(false);setF({name:'',category:'MATERIAL_SUPPLIER',contactPerson:'',phone:'',gstNumber:'',creditPeriod:30,creditLimit:''});};
+  return <div className="page">
+    <Header title="Vendors" sub="Suppliers, contractors & service providers" action={canManage&&<button className="btn btn-p" onClick={()=>setOpen(true)}><Icon d={I.plus} s={16}/>Add Vendor</button>}/>
+    <div className="card overflow-x-auto"><table>
+      <thead><tr><th>Vendor</th><th>Category</th><th>Contact</th><th>GST</th><th>Credit</th><th>Limit</th></tr></thead>
+      <tbody>{db.vendors.map(v=><tr key={v.id}><td className="font-medium" style={{color:'var(--ink)'}}>{v.name}<div className="text-xs" style={{color:'var(--muted)'}}>{v.contactPerson}</div></td>
+        <td><Chip s={v.category}/></td><td className="mono">{v.phone}</td><td className="text-xs mono">{v.gstNumber||'—'}</td><td className="mono">{v.creditPeriod}d</td><td className="mono">{inr(v.creditLimit)}</td></tr>)}</tbody>
+    </table></div>
+    <Modal open={open} onClose={()=>setOpen(false)} title="Add Vendor" sub="Capture terms for POs & payments" wide>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4"><Field label="Name"><input className="input" required value={f.name} onChange={e=>setF({...f,name:e.target.value})}/></Field>
+          <Field label="Category"><select className="input" value={f.category} onChange={e=>setF({...f,category:e.target.value})}>{['MATERIAL_SUPPLIER','LABOR_CONTRACTOR','EQUIPMENT_RENTAL','SERVICE_PROVIDER','CONSULTANT'].map(c=><option key={c} value={c}>{c.replace(/_/g,' ')}</option>)}</select></Field></div>
+        <div className="grid grid-cols-2 gap-4"><Field label="Contact person"><input className="input" value={f.contactPerson} onChange={e=>setF({...f,contactPerson:e.target.value})}/></Field>
+          <Field label="Phone"><input className="input" required value={f.phone} onChange={e=>setF({...f,phone:e.target.value})}/></Field></div>
+        <Field label="GST number"><input className="input" value={f.gstNumber} onChange={e=>setF({...f,gstNumber:e.target.value})}/></Field>
+        <div className="grid grid-cols-2 gap-4"><Field label="Credit period (days)"><input type="number" className="input" value={f.creditPeriod} onChange={e=>setF({...f,creditPeriod:e.target.value})}/></Field>
+          <Field label="Credit limit ₹"><input type="number" className="input" value={f.creditLimit} onChange={e=>setF({...f,creditLimit:e.target.value})}/></Field></div>
+        <button type="button" onClick={submit} className="btn btn-p w-full justify-center">Add Vendor</button>
+      </div>
+    </Modal>
+  </div>;
+}
+
+function PurchaseOrders(){
+  const {db,setDb,toast,me}=useApp(); const [open,setOpen]=useState(false); const [grn,setGrn]=useState(null); const [gItems,setGItems]=useState([]);
+  const [f,setF]=useState({projectId:'',vendorId:'',items:[{materialId:'',quantity:'',unit:'',unitRate:''}]});
+  const canManage=['ADMIN','OWNER','PROJECT_MANAGER','STOREKEEPER'].includes(me.role);
+  const upd=(i,k,v)=>{const items=[...f.items];items[i][k]=v;if(k==='materialId'){const m=db.materials.find(x=>x.id===v);items[i].unit=m?.unit||'';items[i].unitRate=m?.defaultRate||'';}setF({...f,items});};
+  const total=f.items.reduce((s,i)=>s+(+i.quantity||0)*(+i.unitRate||0),0);
+  const submit=()=>{const num='PO-2026-'+String(db.purchaseOrders.length+1).padStart(5,'0');
+    const po={id:uid(),poNumber:num,projectId:f.projectId,vendorId:f.vendorId,status:'SENT',totalAmount:total,createdAt:new Date(),
+      items:f.items.map(i=>({id:uid(),materialId:i.materialId,name:db.materials.find(m=>m.id===i.materialId)?.name,quantity:+i.quantity,unit:i.unit,unitRate:+i.unitRate,delivered:0}))};
+    setDb(d=>({...d,purchaseOrders:[po,...d.purchaseOrders],activity:[{id:uid(),projectId:f.projectId,description:'PO '+num+' created for '+inr(total),createdAt:new Date()},...d.activity]}));
+    toast('PO '+num+' created'); setOpen(false); setF({projectId:'',vendorId:'',items:[{materialId:'',quantity:'',unit:'',unitRate:''}]});};
+  const openGrn=(po)=>{setGrn(po);setGItems(po.items.map(i=>({...i,receiveQty:i.quantity-i.delivered})));};
+  const recordGrn=()=>{const num='GRN-2026-'+String(Math.floor(Math.random()*90000)+10000);
+    setDb(d=>{let siteStock=[...d.siteStock];
+      gItems.forEach(gi=>{const idx=siteStock.findIndex(s=>s.projectId===grn.projectId&&s.materialId===gi.materialId);
+        if(idx>=0) siteStock[idx]={...siteStock[idx],current:siteStock[idx].current+(+gi.receiveQty)};
+        else siteStock.push({id:uid(),projectId:grn.projectId,materialId:gi.materialId,current:+gi.receiveQty,min:0,reserved:0});});
+      const pos=d.purchaseOrders.map(po=>{if(po.id!==grn.id)return po;
+        const items=po.items.map(it=>{const gi=gItems.find(x=>x.id===it.id);return gi?{...it,delivered:it.delivered+(+gi.receiveQty)}:it;});
+        return {...po,items,status:items.every(it=>it.delivered>=it.quantity)?'DELIVERED':'PARTIALLY_DELIVERED'};});
+      return {...d,siteStock,purchaseOrders:pos,activity:[{id:uid(),projectId:grn.projectId,description:num+' recorded — stock updated',createdAt:new Date()},...d.activity]};});
+    toast(num+' recorded · stock updated'); setGrn(null);};
+  return <div className="page">
+    <Header title="Purchase Orders" sub="Record deliveries (GRN) to auto-update stock" action={canManage&&<button className="btn btn-p" onClick={()=>setOpen(true)}><Icon d={I.plus} s={16}/>New PO</button>}/>
+    <div className="card overflow-x-auto"><table>
+      <thead><tr><th>PO Number</th><th>Project</th><th>Vendor</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+      <tbody>{db.purchaseOrders.map(po=><tr key={po.id}>
+        <td className="mono font-semibold" style={{color:'var(--primary)'}}>{po.poNumber}</td><td className="text-xs">{db.projects.find(p=>p.id===po.projectId)?.name}</td>
+        <td>{db.vendors.find(v=>v.id===po.vendorId)?.name}</td><td className="mono">{inr(po.totalAmount)}</td><td><Chip s={po.status}/></td>
+        <td>{canManage&&po.status!=='DELIVERED'&&<button className="btn btn-s text-xs" onClick={()=>openGrn(po)}><Icon d={I.box} s={13}/>Record GRN</button>}</td></tr>)}</tbody>
+    </table></div>
+    <Modal open={open} onClose={()=>setOpen(false)} title="Create Purchase Order" sub="Line items auto-total below" wide>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4"><Field label="Project"><select className="input" required value={f.projectId} onChange={e=>setF({...f,projectId:e.target.value})}><option value="">Select</option>{db.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+          <Field label="Vendor"><select className="input" required value={f.vendorId} onChange={e=>setF({...f,vendorId:e.target.value})}><option value="">Select</option>{db.vendors.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select></Field></div>
+        <div><label className="label">Line items</label>
+          {f.items.map((it,i)=><div key={i} className="flex gap-2 mb-2">
+            <select className="input flex-1" required value={it.materialId} onChange={e=>upd(i,'materialId',e.target.value)}><option value="">Material</option>{db.materials.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>
+            <input type="number" className="input" style={{width:70}} placeholder="Qty" required value={it.quantity} onChange={e=>upd(i,'quantity',e.target.value)}/>
+            <input type="number" className="input" style={{width:80}} placeholder="Rate" required value={it.unitRate} onChange={e=>upd(i,'unitRate',e.target.value)}/>
+            <span className="text-sm self-center mono w-24 text-right" style={{color:'var(--ink)'}}>{inr((+it.quantity||0)*(+it.unitRate||0))}</span></div>)}
+          <button type="button" className="link text-sm" onClick={()=>setF({...f,items:[...f.items,{materialId:'',quantity:'',unit:'',unitRate:''}]})}>+ Add line</button></div>
+        <div className="flex justify-between items-center px-4 py-3 rounded-xl" style={{background:'#f0fdfa'}}><span className="text-sm font-semibold" style={{color:'var(--primary-700)'}}>Order total</span><span className="mono font-bold text-lg" style={{color:'var(--primary-700)'}}>{inr(total)}</span></div>
+        <button type="button" onClick={submit} className="btn btn-p w-full justify-center">Create PO</button>
+      </div>
+    </Modal>
+    <Modal open={!!grn} onClose={()=>setGrn(null)} title={"Record GRN — "+(grn?.poNumber||'')} sub="Received quantities are added to site stock">
+      <div className="space-y-3">{gItems.map((gi,i)=><div key={gi.id} className="flex items-center justify-between gap-3">
+        <span className="text-sm flex-1" style={{color:'var(--ink-soft)'}}>{gi.name} <span className="mono" style={{color:'var(--muted)'}}>(pending {gi.quantity-gi.delivered} {gi.unit})</span></span>
+        <input type="number" className="input" style={{width:110}} value={gi.receiveQty} onChange={e=>{const c=[...gItems];c[i].receiveQty=e.target.value;setGItems(c);}}/></div>)}
+        <button className="btn btn-p w-full justify-center" onClick={recordGrn}><Icon d={I.box} s={16}/>Record GRN & Update Stock</button></div>
+    </Modal>
+  </div>;
+}
+
+function Invoices(){
+  const {db,setDb,toast,me}=useApp(); const [pay,setPay]=useState(null); const [amt,setAmt]=useState(''); const [mode,setMode]=useState('NEFT');
+  const canPay=['ADMIN','OWNER','ACCOUNTANT'].includes(me.role); const now=Date.now();
+  const doPay=()=>{const a=+amt,inv=pay,newPaid=inv.paidAmount+a;
+    if(a<=0||newPaid>inv.totalAmount+1){toast('Invalid amount');return;}
+    const status=newPaid>=inv.totalAmount?'PAID':'PARTIALLY_PAID';
+    setDb(d=>({...d,invoices:d.invoices.map(x=>x.id===inv.id?{...x,paidAmount:newPaid,status}:x),
+      cashbook:[{id:uid(),projectId:inv.projectId,type:'DEBIT',amount:a,description:'Payment for '+inv.invoiceNumber,date:new Date(),reference:mode},...d.cashbook]}));
+    toast('Payment '+inr(a)+' recorded'); setPay(null); setAmt('');};
+  return <div className="page">
+    <Header title="Invoices" sub="Vendor invoices, approval & payment"/>
+    <div className="card overflow-x-auto"><table>
+      <thead><tr><th>Invoice</th><th>Vendor</th><th>Project</th><th>Amount</th><th>Paid</th><th>Due</th><th>Status</th>{canPay&&<th></th>}</tr></thead>
+      <tbody>{db.invoices.map(inv=>{const overdue=new Date(inv.dueDate).getTime()<now&&inv.status!=='PAID';const out=inv.totalAmount-inv.paidAmount;
+        return <tr key={inv.id}>
+        <td className="mono font-semibold" style={{color:'var(--ink)'}}>{inv.invoiceNumber}</td><td>{db.vendors.find(v=>v.id===inv.vendorId)?.name}</td>
+        <td className="text-xs">{db.projects.find(p=>p.id===inv.projectId)?.name}</td><td className="mono">{inr(inv.totalAmount)}</td><td className="mono">{inr(inv.paidAmount)}</td>
+        <td className="mono"><span className={overdue?'font-semibold':''} style={{color:overdue?'var(--danger)':'var(--ink-soft)'}}>{fmt(inv.dueDate)}</span></td><td><Chip s={overdue?'OVERDUE':inv.status}/></td>
+        {canPay&&<td>{out>0&&<button className="btn btn-s text-xs" onClick={()=>{setPay(inv);setAmt(String(out));}}><Icon d={I.wallet} s={13}/>Pay</button>}</td>}</tr>;})}</tbody>
+    </table></div>
+    <Modal open={!!pay} onClose={()=>setPay(null)} title={"Record Payment — "+(pay?.invoiceNumber||'')}>
+      {pay&&<div className="space-y-4">
+        <div className="flex justify-between px-4 py-3 rounded-xl" style={{background:'#fef2f2'}}><span className="text-sm" style={{color:'var(--danger)'}}>Outstanding</span><span className="mono font-bold" style={{color:'var(--danger)'}}>{inr(pay.totalAmount-pay.paidAmount)}</span></div>
+        <Field label="Amount ₹"><input type="number" className="input" value={amt} onChange={e=>setAmt(e.target.value)}/></Field>
+        <Field label="Mode"><select className="input" value={mode} onChange={e=>setMode(e.target.value)}>{['CASH','BANK_TRANSFER','NEFT','RTGS','CHEQUE','UPI'].map(m=><option key={m} value={m}>{m.replace(/_/g,' ')}</option>)}</select></Field>
+        <button className="btn btn-p w-full justify-center" onClick={doPay}>Record Payment</button></div>}
+    </Modal>
+  </div>;
+}
+
+function Payments(){
+  const {db}=useApp(); const [tab,setTab]=useState('payables'); const now=Date.now();
+  const open=db.invoices.filter(i=>i.status!=='PAID').map(i=>({...i,out:i.totalAmount-i.paidAmount,vendor:db.vendors.find(v=>v.id===i.vendorId)?.name,project:db.projects.find(p=>p.id===i.projectId)?.name}));
+  const byVendor={},byProject={}; let totalOut=0;
+  open.forEach(i=>{totalOut+=i.out;byVendor[i.vendor]=(byVendor[i.vendor]||0)+i.out;byProject[i.project]=(byProject[i.project]||0)+i.out;});
+  const buckets={'0-30':[],'31-45':[],'46-60':[],'60+':[]};
+  open.forEach(i=>{const d=Math.floor((now-new Date(i.dueDate).getTime())/86400000);const e={...i,days:d};
+    if(d<=30)buckets['0-30'].push(e);else if(d<=45)buckets['31-45'].push(e);else if(d<=60)buckets['46-60'].push(e);else buckets['60+'].push(e);});
+  const bsum=Object.fromEntries(Object.entries(buckets).map(([k,v])=>[k,v.reduce((s,i)=>s+i.out,0)]));
+  const maxB=Math.max(1,...Object.values(bsum));
+  const cashCredit=db.cashbook.filter(c=>c.type==='CREDIT').reduce((s,c)=>s+c.amount,0);
+  const cashDebit=db.cashbook.filter(c=>c.type==='DEBIT').reduce((s,c)=>s+c.amount,0);
+  const bcol={'0-30':'#2A7F76','31-45':'#C08A3E','46-60':'#D98551','60+':'#C25450'};
+  return <div className="page">
+    <Header title="Payments & Credit Control" sub="Payables, ageing & cash book"/>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <Stat label="Total Outstanding" value={inr(totalOut)} icon={I.wallet} tone="red"/>
+      <Stat label="Cash Balance" value={inr(cashCredit-cashDebit)} icon={I.trend} tone="green"/>
+      <Stat label="60+ Days Overdue" value={inr(bsum['60+'])} icon={I.clock} tone="amber"/>
+    </div>
+    <Tabs tabs={['payables','ageing','cashbook']} tab={tab} setTab={setTab}/>
+    {tab==='payables'&&<div className="grid md:grid-cols-2 gap-4">
+      <div className="card"><div className="px-5 py-3.5 border-b font-semibold text-sm" style={{borderColor:'var(--border)'}}>By Vendor</div><div className="px-5 py-1">{Object.entries(byVendor).map(([n,a])=><div key={n} className="flex justify-between py-2.5 border-b last:border-0 text-sm" style={{borderColor:'#f1efeb'}}><span style={{color:'var(--ink-soft)'}}>{n}</span><span className="mono font-semibold">{inr(a)}</span></div>)}</div></div>
+      <div className="card"><div className="px-5 py-3.5 border-b font-semibold text-sm" style={{borderColor:'var(--border)'}}>By Project</div><div className="px-5 py-1">{Object.entries(byProject).map(([n,a])=><div key={n} className="flex justify-between py-2.5 border-b last:border-0 text-sm" style={{borderColor:'#f1efeb'}}><span style={{color:'var(--ink-soft)'}}>{n}</span><span className="mono font-semibold">{inr(a)}</span></div>)}</div></div></div>}
+    {tab==='ageing'&&<div>
+      <div className="card card-pad mb-4"><p className="text-xs font-semibold uppercase tracking-wider mb-4" style={{color:'var(--muted)'}}>Ageing distribution</p>
+        <div className="flex items-end gap-4" style={{height:160}}>{Object.entries(bsum).map(([b,a])=><div key={b} className="flex-1 flex flex-col items-center justify-end gap-2">
+          <span className="mono text-xs font-semibold" style={{color:bcol[b]}}>{a>0?inr(a):'—'}</span>
+          <div className="w-full rounded-t-lg bar-fill" style={{height:Math.max(4,(a/maxB)*120),background:bcol[b],opacity:.9}}/>
+          <span className="text-xs font-medium" style={{color:'var(--muted)'}}>{b}d</span></div>)}</div></div>
+      <div className="card overflow-x-auto"><table><thead><tr><th>Bucket</th><th>Invoice</th><th>Vendor</th><th>Days Overdue</th><th>Outstanding</th></tr></thead>
+        <tbody>{Object.entries(buckets).flatMap(([b,items])=>items.map(i=><tr key={i.id}><td><span className="chip" style={{background:bcol[b]+'1a',color:bcol[b]}}>{b}d</span></td><td className="mono">{i.invoiceNumber}</td><td>{i.vendor}</td><td className="mono" style={{color:i.days>45?'var(--danger)':'var(--ink-soft)',fontWeight:i.days>45?600:400}}>{i.days}</td><td className="mono">{inr(i.out)}</td></tr>))}</tbody></table></div></div>}
+    {tab==='cashbook'&&<div className="card overflow-x-auto"><div className="flex flex-wrap gap-5 px-5 py-3.5 border-b text-sm mono" style={{borderColor:'var(--border)'}}><span style={{color:'var(--ok)'}}>Credit {inr(cashCredit)}</span><span style={{color:'var(--danger)'}}>Debit {inr(cashDebit)}</span><span className="font-bold">Balance {inr(cashCredit-cashDebit)}</span></div>
+      <table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Ref</th></tr></thead>
+        <tbody>{db.cashbook.map(c=><tr key={c.id}><td className="mono">{fmt(c.date)}</td><td><Chip s={c.type==='CREDIT'?'PAID':'OVERDUE'}/></td><td>{c.description}</td><td className="mono font-semibold" style={{color:c.type==='CREDIT'?'var(--ok)':'var(--danger)'}}>{c.type==='CREDIT'?'+':'−'}{inr(c.amount)}</td><td className="text-xs mono">{c.reference}</td></tr>)}</tbody></table></div>}
+  </div>;
+}
+
+function Attendance(){
+  const {db,setDb,toast,me}=useApp(); const [tab,setTab]=useState('mark'); const [pid,setPid]=useState('p1');
+  const [date,setDate]=useState(new Date().toISOString().split('T')[0]); const [marks,setMarks]=useState({}); const [pay,setPay]=useState(null);
+  const canMark=['ADMIN','OWNER','PROJECT_MANAGER','SITE_ENGINEER'].includes(me.role);
+  const save=()=>{const recs=db.workers.filter(w=>marks[w.id]?.status).map(w=>({id:uid(),workerId:w.id,projectId:pid,date,status:marks[w.id].status,ot:+(marks[w.id].ot||0)}));
+    if(!recs.length){toast('Mark at least one worker');return;}
+    setDb(d=>({...d,attendance:[...d.attendance.filter(a=>!(a.projectId===pid&&a.date===date&&marks[a.workerId])),...recs]}));
+    toast('Attendance saved · '+recs.length+' workers');};
+  const computePay=()=>{const byW={};db.attendance.forEach(r=>{const w=db.workers.find(x=>x.id===r.workerId);if(!byW[w.id])byW[w.id]={...w,present:0,half:0,ot:0};
+      if(r.status==='PRESENT')byW[w.id].present++;else if(r.status==='HALF_DAY')byW[w.id].half++;byW[w.id].ot+=r.ot;});
+    const rows=Object.values(byW).map(e=>{const days=e.present+e.half*0.5,base=days*e.baseRate,ot=e.ot*e.otRate;return {...e,days,base,ot,total:base+ot};});
+    setPay({rows,total:rows.reduce((s,r)=>s+r.total,0)});};
+  const sBtn={PRESENT:['P','#047857','#ecfdf5'],HALF_DAY:['H','#b45309','#fffbeb'],ABSENT:['A','#b91c1c','#fef2f2']};
+  const tabs=canMark?['mark','payable']:['payable'];
+  return <div className="page">
+    <Header title="Attendance" sub="Daily muster & payable computation"/>
+    <div className="flex gap-1 mb-4 p-1 rounded-xl w-fit" style={{background:'#eeece7'}}>
+      {tabs.map(t=><button key={t} onClick={()=>{setTab(t);if(t==='payable')computePay();}} className="px-4 py-1.5 text-sm font-semibold capitalize rounded-lg transition-colors" style={{background:tab===t?'#fff':'transparent',color:tab===t?'var(--primary)':'var(--muted)',boxShadow:tab===t?'0 1px 2px rgba(0,0,0,.06)':'none'}}>{t==='mark'?'Mark Muster':'Payable Report'}</button>)}
+    </div>
+    {tab==='mark'&&canMark&&<div>
+      <div className="flex gap-2 mb-4 flex-wrap items-center">
+        <select className="input max-w-xs" value={pid} onChange={e=>setPid(e.target.value)}>{db.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <input type="date" className="input" style={{width:160}} value={date} onChange={e=>setDate(e.target.value)}/>
+        <button className="btn btn-p" onClick={save}><Icon d={I.check} s={16}/>Save Muster</button>
+      </div>
+      <div className="card overflow-x-auto"><table><thead><tr><th>Worker</th><th>Category</th><th>Status</th><th>OT (hrs)</th></tr></thead>
+        <tbody>{db.workers.map(w=><tr key={w.id}><td className="font-medium" style={{color:'var(--ink)'}}>{w.name}</td><td className="text-xs">{w.category.replace(/_/g,' ')}</td>
+          <td><div className="flex gap-1.5">{Object.entries(sBtn).map(([s,v])=>{const on=marks[w.id]?.status===s;return <button key={s} onClick={()=>setMarks({...marks,[w.id]:{...marks[w.id],status:s}})}
+            className="font-semibold transition-all" style={{width:32,height:32,borderRadius:8,fontSize:13,background:on?v[1]:v[2],color:on?'#fff':v[1],border:'1px solid '+(on?v[1]:'transparent')}}>{v[0]}</button>;})}</div></td>
+          <td><input type="number" className="input" style={{width:80}} value={marks[w.id]?.ot||''} onChange={e=>setMarks({...marks,[w.id]:{...marks[w.id],ot:e.target.value}})}/></td></tr>)}</tbody></table></div>
+      <p className="text-xs mt-2" style={{color:'var(--muted)'}}>Mark a few workers, Save, then open Payable Report — amounts compute from each worker's rate.</p>
+    </div>}
+    {tab==='payable'&&<div>{!pay||pay.rows.length===0?<Empty icon={I.calendar} title="No attendance yet" sub="Mark the muster first, then compute payables."/>:<>
+      <div className="mb-4"><Stat label="Total Payable" value={inr(pay.total)} icon={I.hardhat} tone="primary"/></div>
+      <div className="card overflow-x-auto"><table><thead><tr><th>Worker</th><th>Category</th><th>Source</th><th>Eff. Days</th><th>OT Hrs</th><th>Base</th><th>OT</th><th>Total</th></tr></thead>
+        <tbody>{pay.rows.map(r=><tr key={r.id}><td className="font-medium" style={{color:'var(--ink)'}}>{r.name}</td><td className="text-xs">{r.category.replace(/_/g,' ')}</td><td>{r.vendor||'In-house'}</td>
+          <td className="mono">{r.days}</td><td className="mono">{r.ot}</td><td className="mono">{inr(r.base)}</td><td className="mono">{inr(r.otRate*r.ot)}</td><td className="mono font-semibold" style={{color:'var(--primary)'}}>{inr(r.total)}</td></tr>)}</tbody></table></div>
+    </>}</div>}
+  </div>;
+}
+
+function Reports(){
+  const {db}=useApp();
+  const {prep,portfolio,kBudget,kInv,kOut}=buildReports(db);
+  const allExcel=()=>downloadAllReports(prep,'excel');
+  const allPDF=()=>downloadAllReports(prep,'pdf');
+
+  return <div className="page">
+    <Header title="Reports & Analytics" sub="Every report in one place · download as Excel or PDF" action={<div className="flex gap-2">
+      <button className="btn btn-s" onClick={allExcel}><Icon d={I.download} s={16}/>All · Excel</button>
+      <button className="btn btn-p" onClick={allPDF}><Icon d={I.download} s={16}/>All · PDF</button></div>}/>
+    <Reveal className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+      <Stat label="Total Budget" value={inr(kBudget)} icon={I.trend} tone="primary"/>
+      <Stat label="Invoiced" value={inr(kInv)} icon={I.receipt} tone="amber"/>
+      <Stat label="Outstanding" value={inr(kOut)} icon={I.wallet} tone="red"/>
+      <Stat label="Active Sites" value={portfolio.filter(r=>r.status==='ACTIVE').length} icon={I.folder} tone="green"/>
+      <Stat label="Delayed" value={portfolio.filter(r=>r.delayed).length} icon={I.alert} tone="red"/>
+    </Reveal>
+    {prep.map((r,ri)=><Reveal key={r.title} delay={(ri%2)*90}><div className="card mb-4">
+      <div className="px-5 py-4 border-b flex items-center justify-between gap-3 flex-wrap" style={{borderColor:'var(--border)'}}>
+        <div className="flex items-center gap-2.5"><span style={{color:'var(--primary)'}}><Icon d={r.icon} s={18}/></span>
+          <h3 className="font-semibold" style={{color:'var(--ink)'}}>{r.title}</h3><span className="chip" style={{background:'#f1f5f9',color:'#475569'}}>{r.data.length} rows</span></div>
+        <div className="flex gap-2">
+          <button className="btn btn-s text-xs" onClick={()=>downloadOneReport(r,'excel')}><Icon d={I.download} s={14}/>Excel</button>
+          <button className="btn btn-s text-xs" onClick={()=>downloadOneReport(r,'pdf')}><Icon d={I.receipt} s={14}/>PDF</button>
+          <button className="btn btn-s text-xs" onClick={()=>downloadChartPNG('chart-'+r.file,r.file+'-chart.png')}><Icon d={I.chart} s={14}/>Chart</button>
+        </div>
+      </div>
+      <div className="p-4 border-b" style={{borderColor:'var(--border)',background:'#fcfcfb'}}>
+        <Chart chart={r.chart} id={'chart-'+r.file}/>
+      </div>
+      <div className="overflow-x-auto"><table>
+        <thead><tr>{r.cols.map(c=><th key={c.label}>{c.label}</th>)}</tr></thead>
+        <tbody>{r.data.length===0?<tr><td colSpan={r.cols.length} className="text-center py-6" style={{color:'var(--muted)'}}>No data</td></tr>:
+          r.data.map((row,ri)=><tr key={ri}>{r.cols.map((c,ci)=>{const v=c.get(row);
+            return <td key={ci} className={(c.money||c.num)?'mono':''} style={c.money?{fontWeight:600}:{}}>{c.money?inr(v):String(v)}</td>;})}</tr>)}</tbody>
+      </table></div>
+    </div></Reveal>)}
+    <p className="text-xs mt-2" style={{color:'var(--muted)'}}>Each report can be downloaded as Excel (data), PDF (data), or Chart (PNG image). Generated in your browser — Excel via SheetJS, PDF via jsPDF.</p>
+  </div>;
+}
+
+function Users(){
+  const {db}=useApp();
+  return <div className="page"><Header title="Users" sub="System users & roles"/>
+    <div className="card overflow-x-auto"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+      <tbody>{db.users.map(u=><tr key={u.id}><td><div className="flex items-center gap-3"><div className="rounded-full flex items-center justify-center text-white text-sm font-semibold" style={{width:34,height:34,background:'var(--primary)'}}>{u.name[0]}</div><span className="font-medium" style={{color:'var(--ink)'}}>{u.name}</span></div></td>
+        <td className="mono text-xs">{u.email}</td><td><Chip s={u.role}/></td><td><Chip s="ACTIVE"/></td></tr>)}</tbody></table></div>
+  </div>;
+}
+
+function Notifications(){
+  const {db,setDb,me}=useApp(); const list=db.notifications.filter(n=>n.userId===me.id);
+  const markAll=()=>setDb(d=>({...d,notifications:d.notifications.map(n=>n.userId===me.id?{...n,isRead:true}:n)}));
+  return <div className="page"><Header title="Notifications" action={list.length>0&&<button className="btn btn-s" onClick={markAll}><Icon d={I.check} s={16}/>Mark all read</button>}/>
+    <div className="grid gap-2.5">{list.length===0?<Empty icon={I.bell} title="You're all caught up" sub="No notifications for this role."/>:
+      list.map(n=><div key={n.id} className="card card-pad flex items-start gap-3.5" style={{borderLeft:n.isRead?'1px solid var(--border)':'3px solid '+(n.warn?'var(--danger)':'var(--primary)')}}>
+        <div className="rounded-xl flex items-center justify-center shrink-0" style={{width:38,height:38,background:n.warn?'#fef2f2':'#f0fdfa',color:n.warn?'var(--danger)':'var(--primary)'}}><Icon d={n.warn?I.alert:I.bell} s={18}/></div>
+        <div className="flex-1 min-w-0"><p className="font-semibold text-sm" style={{color:'var(--ink)'}}>{n.title}</p><p className="text-sm mt-0.5" style={{color:'var(--ink-soft)'}}>{n.message}</p><p className="text-xs mt-1 mono" style={{color:'var(--muted)'}}>{fmt(n.createdAt)}</p></div>
+        {!n.isRead&&<span className="rounded-full shrink-0" style={{width:8,height:8,background:n.warn?'var(--danger)':'var(--primary)',marginTop:6}}/>}</div>)}</div>
+  </div>;
+}
+
+const NAV=[
+  {k:'dashboard',label:'Dashboard',icon:I.grid,roles:'all'},
+  {k:'projects',label:'Projects',icon:I.folder,roles:'all'},
+  {k:'tasks',label:'Tasks',icon:I.clipboard,roles:'all'},
+  {k:'materials',label:'Material Master',icon:I.layers,roles:['OWNER','PROJECT_MANAGER','STOREKEEPER']},
+  {k:'inventory',label:'Inventory',icon:I.box,roles:['OWNER','PROJECT_MANAGER','STOREKEEPER','SITE_ENGINEER']},
+  {k:'requests',label:'Material Requests',icon:I.check,roles:'all'},
+  {k:'vendors',label:'Vendors',icon:I.truck,roles:['OWNER','PROJECT_MANAGER','ACCOUNTANT','STOREKEEPER']},
+  {k:'pos',label:'Purchase Orders',icon:I.cart,roles:['OWNER','PROJECT_MANAGER','STOREKEEPER']},
+  {k:'invoices',label:'Invoices',icon:I.receipt,roles:['OWNER','PROJECT_MANAGER','ACCOUNTANT','VENDOR']},
+  {k:'payments',label:'Payments',icon:I.wallet,roles:['OWNER','ACCOUNTANT']},
+  {k:'attendance',label:'Attendance',icon:I.calendar,roles:['OWNER','PROJECT_MANAGER','SITE_ENGINEER','ACCOUNTANT']},
+  {k:'reports',label:'Reports',icon:I.chart,roles:'all'},
+  {k:'notifications',label:'Notifications',icon:I.bell,roles:'all'},
+  {k:'users',label:'Users',icon:I.users,roles:['OWNER']},
+];
+const GROUPS=[
+  {title:'Overview',keys:['dashboard','projects','tasks']},
+  {title:'Procurement',keys:['materials','inventory','requests','vendors','pos']},
+  {title:'Finance',keys:['invoices','payments']},
+  {title:'Workforce',keys:['attendance']},
+  {title:'Insights',keys:['reports','notifications','users']},
+];
+
+const SIGNUP_ROLES=['OWNER','PROJECT_MANAGER','SITE_ENGINEER','STOREKEEPER','ACCOUNTANT','VENDOR'];
+
+function HeroMockup(){
+  const cats=[{label:'Sunrise',values:[35,11]},{label:'Green Valley',values:[52,9]},{label:'Metro Mall',values:[18,12]}];
+  return <div className="mockup-shadow rounded-2xl overflow-hidden bg-white" style={{border:'1px solid var(--border)'}}>
+    <div className="flex items-center gap-2 px-4 py-2.5" style={{borderBottom:'1px solid var(--border)',background:'#fbfaf8'}}>
+      <span className="rounded-full" style={{width:10,height:10,background:'#E5A0A0'}}/><span className="rounded-full" style={{width:10,height:10,background:'#E7C58A'}}/><span className="rounded-full" style={{width:10,height:10,background:'#A9CDA6'}}/>
+      <div className="ml-2 text-[11px] mono px-2 py-0.5 rounded" style={{background:'#fff',border:'1px solid var(--border)',color:'var(--muted)'}}>konstructify.app / dashboard</div>
+    </div>
+    <div className="flex" style={{minHeight:300}}>
+      <div className="hidden sm:flex flex-col gap-1 p-3 w-40 shrink-0" style={{background:'var(--sidebar)'}}>
+        <div className="flex items-center gap-2 px-1.5 py-1.5 mb-2"><div className="rounded flex items-center justify-center" style={{width:22,height:22,background:'var(--accent)'}}><Icon d={I.hardhat} s={13}/></div><span className="text-white text-xs font-bold">Konstructify</span></div>
+        {[[I.grid,'Dashboard',1],[I.folder,'Projects',0],[I.cart,'Purchase',0],[I.wallet,'Payments',0],[I.chart,'Reports',0]].map((x,i)=><div key={i} className="flex items-center gap-2 px-1.5 py-1.5 rounded-lg" style={{background:x[2]?'rgba(217,133,81,.22)':'transparent'}}>
+          <span style={{color:x[2]?'var(--accent)':'var(--sidebar-soft)'}}><Icon d={x[0]} s={13}/></span><span className="text-[11px]" style={{color:x[2]?'#fff':'var(--sidebar-soft)'}}>{x[1]}</span></div>)}
+      </div>
+      <div className="flex-1 p-4" style={{background:'var(--bg)'}}>
+        <div className="grid grid-cols-3 gap-2.5 mb-3">
+          {[['Portfolio','₹10.5Cr','primary'],['Active','3','green'],['Overdue','2','red']].map((s,i)=><div key={i} className="card" style={{padding:12}}>
+            <div className="text-[9px] font-semibold uppercase tracking-wider" style={{color:'var(--muted)'}}>{s[0]}</div>
+            <div className="text-base font-bold mono mt-0.5" style={{color:s[2]==='primary'?'var(--primary)':s[2]==='green'?'#3F8F73':'var(--danger)'}}>{s[1]}</div></div>)}
+        </div>
+        <div className="card" style={{padding:12}}>
+          <div className="text-[10px] font-semibold mb-1" style={{color:'var(--ink-soft)'}}>Budget vs Invoiced</div>
+          <VBar categories={cats} series={[{name:'Budget',color:'#7C93B8'},{name:'Invoiced',color:'#2A7F76'}]} money={false}/>
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+function Landing({onEnter,onSignup}){
+  const [solid,setSolid]=useState(false); const heroRef=useRef(null); const [py,setPy]=useState(0);
+  useEffect(()=>{const onScroll=()=>{setSolid(window.scrollY>24); setPy(window.scrollY);};
+    window.addEventListener('scroll',onScroll,{passive:true}); return ()=>window.removeEventListener('scroll',onScroll);},[]);
+  const jump=(id)=>{const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'});};
+
+  const features=[
+    {eyebrow:'Procurement',title:'From indent to delivery, without the chaos',body:'Raise site indents, approve quantities, cut purchase orders, and record GRNs that update site stock the moment material arrives. Every rupee traceable.',icon:I.cart,
+      visual:<div className="space-y-2">{[['Cement · 150 bags','APPROVED'],['TMT Steel · 500 kg','SENT'],['Aggregate · 300 cft','DELIVERED']].map((x,i)=><div key={i} className="flex items-center justify-between card" style={{padding:'10px 14px'}}><span className="text-sm" style={{color:'var(--ink-soft)'}}>{x[0]}</span><Chip s={x[1]}/></div>)}</div>},
+    {eyebrow:'Finance',title:'Payments and credit control, always in view',body:'Track vendor invoices, ageing buckets, and cash book in real time. Know exactly what is due, to whom, and for how long — before it becomes a problem.',icon:I.wallet,
+      visual:<div className="card card-pad"><div className="flex items-end gap-3" style={{height:120}}>{[['0-30',72,'#2A7F76'],['31-45',40,'#C08A3E'],['46-60',26,'#D98551'],['60+',54,'#C25450']].map((b,i)=><div key={i} className="flex-1 flex flex-col items-center justify-end gap-1.5">
+        <div className="w-full rounded-t-md" style={{height:b[1],background:b[2]}}/><span className="text-[10px]" style={{color:'var(--muted)'}}>{b[0]}d</span></div>)}</div></div>},
+    {eyebrow:'Insight',title:'Reports that speak in pictures and numbers',body:'Every report comes as a chart and a table, downloadable as Excel, PDF, or a crisp image — so a decision is one glance away, whether you are on site or in the office.',icon:I.chart,
+      visual:<div className="card card-pad"><Donut data={[{label:'Paid',value:6,color:'#2A7F76'},{label:'Pending',value:3,color:'#D98551'},{label:'Overdue',value:2,color:'#C25450'}]}/></div>},
+  ];
+  const modules=[['Dashboard',I.grid],['Projects',I.folder],['Tasks',I.clipboard],['Materials',I.layers],['Inventory',I.box],['Vendors',I.truck],['Purchase Orders',I.cart],['Invoices',I.receipt],['Payments',I.wallet],['Attendance',I.calendar],['Reports',I.chart],['Users',I.users]];
+
+  return <div style={{scrollBehavior:'smooth'}}>
+    {/* nav */}
+    <nav className={"lnav fixed top-0 inset-x-0 z-50 "+(solid?'solid':'')}>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-2.5"><div className="rounded-xl flex items-center justify-center text-white" style={{width:34,height:34,background:'var(--primary)'}}><Icon d={I.hardhat} s={19}/></div><span className="font-bold tracking-tight" style={{color:'var(--ink)'}}>Konstructify</span></div>
+        <div className="hidden md:flex items-center gap-7 text-sm font-medium" style={{color:'var(--ink-soft)'}}>
+          <button onClick={()=>jump('features')} className="hover:opacity-70 transition">Features</button>
+          <button onClick={()=>jump('modules')} className="hover:opacity-70 transition">Modules</button>
+          <button onClick={()=>jump('built')} className="hover:opacity-70 transition">Why us</button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button onClick={onEnter} className="btn btn-ghost text-sm hidden sm:inline-flex">Sign in</button>
+          <button onClick={onSignup} className="btn btn-p text-sm">Get started</button>
+        </div>
+      </div>
+    </nav>
+
+    {/* hero */}
+    <header ref={heroRef} className="relative overflow-hidden sheen">
+      <div className="absolute inset-0 grid-tex"/>
+      <div className="absolute rounded-full" style={{width:520,height:520,right:-160,top:-200,background:'radial-gradient(circle,rgba(42,127,118,.14),transparent 70%)'}}/>
+      <div className="absolute rounded-full" style={{width:420,height:420,left:-140,bottom:-160,background:'radial-gradient(circle,rgba(217,133,81,.12),transparent 70%)'}}/>
+      <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-32 pb-16 sm:pt-40 sm:pb-24 text-center">
+        <Reveal><span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-6" style={{background:'#fff',border:'1px solid var(--border)',color:'var(--primary)'}}><span className="rounded-full" style={{width:7,height:7,background:'var(--ok)'}}/>Built for Indian contractors</span></Reveal>
+        <Reveal delay={80}><h1 className="display mx-auto max-w-4xl" style={{color:'var(--ink)'}}>Every site. Every rupee.<br/>One command centre.</h1></Reveal>
+        <Reveal delay={160}><p className="lead mx-auto max-w-2xl mt-6">Konstructify unifies projects, materials, labour, vendors and payments into one calm, powerful workspace — so small and medium contractors can build with total control.</p></Reveal>
+        <Reveal delay={240}><div className="flex items-center justify-center gap-3 mt-9">
+          <button onClick={onSignup} className="btn btn-p" style={{padding:'12px 22px',fontSize:15}}>Get started free</button>
+          <button onClick={onEnter} className="btn btn-s" style={{padding:'12px 22px',fontSize:15}}>Sign in</button>
+        </div></Reveal>
+        <Reveal delay={340} variant="reveal-scale"><div className="mt-14 sm:mt-20 max-w-4xl mx-auto" style={{transform:'translateY('+(-py*0.04)+'px)'}}><HeroMockup/></div></Reveal>
+      </div>
+    </header>
+
+    {/* stats */}
+    <section className="py-16 sm:py-24" style={{background:'var(--card)',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)'}}>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        {[[13,'Modules',''],[6,'Roles',''],[7,'Report types',''],[100,'Rupee-traceable','%']].map((s,i)=><Reveal key={i} delay={i*80}>
+          <div className="display-sm mono" style={{color:'var(--primary)'}}><CountUp to={s[0]} suffix={s[2]}/></div>
+          <div className="text-sm mt-2" style={{color:'var(--muted)'}}>{s[1]}</div>
+        </Reveal>)}
+      </div>
+    </section>
+
+    {/* features */}
+    <section id="features" className="py-20 sm:py-28">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <Reveal className="text-center max-w-2xl mx-auto mb-16">
+          <p className="eyebrow mb-3">Everything, connected</p>
+          <h2 className="display-sm" style={{color:'var(--ink)'}}>One flow, from foundation to final bill</h2>
+        </Reveal>
+        <div className="space-y-20 sm:space-y-28">
+          {features.map((f,i)=><div key={i} className={"grid lg:grid-cols-2 gap-8 lg:gap-14 items-center "+(i%2?'lg:[&>*:first-child]:order-2':'')}>
+            <Reveal delay={i%2?100:0}>
+              <p className="eyebrow mb-3">{f.eyebrow}</p>
+              <h3 className="display-sm mb-4" style={{color:'var(--ink)',fontSize:'clamp(1.6rem,1.2rem+1.6vw,2.4rem)'}}>{f.title}</h3>
+              <p className="lead" style={{fontSize:'clamp(1rem,.95rem+.3vw,1.15rem)'}}>{f.body}</p>
+            </Reveal>
+            <Reveal delay={i%2?0:100} variant="reveal-scale">{f.visual}</Reveal>
+          </div>)}
+        </div>
+      </div>
+    </section>
+
+    {/* modules */}
+    <section id="modules" className="py-20 sm:py-28" style={{background:'var(--card)',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)'}}>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <Reveal className="text-center max-w-2xl mx-auto mb-14">
+          <p className="eyebrow mb-3">The whole toolkit</p>
+          <h2 className="display-sm" style={{color:'var(--ink)'}}>Thirteen modules, working as one</h2>
+        </Reveal>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          {modules.map((m,i)=><Reveal key={m[0]} delay={(i%4)*70} className="h-full">
+            <div className="card card-pad lift h-full">
+              <div className="rounded-xl flex items-center justify-center mb-4" style={{width:44,height:44,background:'#EAF3F1',color:'var(--primary)'}}><Icon d={m[1]} s={22}/></div>
+              <h3 className="font-semibold" style={{color:'var(--ink)'}}>{m[0]}</h3>
+              <p className="text-sm mt-1" style={{color:'var(--muted)'}}>Purpose-built for the way sites actually run.</p>
+            </div>
+          </Reveal>)}
+        </div>
+      </div>
+    </section>
+
+    {/* built for india */}
+    <section id="built" className="py-24 sm:py-32 relative overflow-hidden" style={{background:'linear-gradient(150deg,#1C3A35 0%,#2A7F76 60%,#236A63 100%)'}}>
+      <div className="absolute inset-0 grid-tex" style={{opacity:.5}}/>
+      <div className="relative max-w-4xl mx-auto px-5 sm:px-8 text-center text-white">
+        <Reveal><p className="eyebrow mb-4" style={{color:'#9FE0D6'}}>Made for the Indian site</p></Reveal>
+        <Reveal delay={80}><h2 className="display-sm" style={{color:'#fff'}}>Speaks lakhs, crores, BOQ and GST — natively</h2></Reveal>
+        <Reveal delay={160}><p className="lead mt-5 mx-auto max-w-2xl" style={{color:'rgba(255,255,255,.78)'}}>INR formatting, credit periods, NEFT and RTGS references, MEP and BOQ conventions — Konstructify fits the way you already work, no translation required.</p></Reveal>
+        <Reveal delay={240}><div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
+          {['INR','Lakhs & Crores','BOQ','MEP','GST','NEFT / RTGS','Credit periods'].map(t=><span key={t} className="px-3.5 py-1.5 rounded-full text-sm font-medium" style={{background:'rgba(255,255,255,.12)',color:'#fff',border:'1px solid rgba(255,255,255,.2)'}}>{t}</span>)}
+        </div></Reveal>
+      </div>
+    </section>
+
+    {/* cta */}
+    <section className="py-24 sm:py-32">
+      <div className="max-w-3xl mx-auto px-5 sm:px-8 text-center">
+        <Reveal><h2 className="display" style={{color:'var(--ink)',fontSize:'clamp(2rem,1.4rem+3.4vw,3.6rem)'}}>Start building today.</h2></Reveal>
+        <Reveal delay={100}><p className="lead mt-5">Create an account in seconds — pick a role and explore the entire platform with realistic demo data.</p></Reveal>
+        <Reveal delay={180}><div className="flex items-center justify-center gap-3 mt-8">
+          <button onClick={onSignup} className="btn btn-p" style={{padding:'13px 26px',fontSize:15}}>Get started free</button>
+          <button onClick={onEnter} className="btn btn-s" style={{padding:'13px 26px',fontSize:15}}>Sign in</button>
+        </div></Reveal>
+      </div>
+    </section>
+
+    {/* footer */}
+    <footer style={{background:'var(--sidebar)',color:'var(--sidebar-soft)'}}>
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5"><div className="rounded-lg flex items-center justify-center text-white" style={{width:30,height:30,background:'var(--accent)'}}><Icon d={I.hardhat} s={16}/></div><span className="font-bold text-white">Konstructify</span></div>
+        <p className="text-xs">Interactive preview · demo data · built for small & medium contractors</p>
+        <div className="flex gap-4 text-xs"><button onClick={()=>jump('features')} className="hover:text-white transition">Features</button><button onClick={()=>jump('modules')} className="hover:text-white transition">Modules</button><button onClick={onEnter} className="hover:text-white transition">Sign in</button></div>
+      </div>
+    </footer>
+  </div>;
+}
+
+function Login({onAdminLogin,onMemberLogin,onSignup,users,startMode,onBack}){
+  const [portal,setPortal]=useState('member');   // 'admin' | 'member'
+  const [mode,setMode]=useState(startMode==='signup'?'signup':'signin');        // 'signin' | 'signup'
+  const [au,setAu]=useState(''); const [ap,setAp]=useState('');
+  const [si,setSi]=useState({email:'',password:'',role:'PROJECT_MANAGER'});
+  const [su,setSu]=useState({name:'',email:'',role:'SITE_ENGINEER',password:'',confirm:''});
+
+  const submitAdmin=()=>{onAdminLogin(au.trim());};
+  const submitSignin=()=>{onMemberLogin(si.email.trim(),si.role);};
+  const submitSignup=()=>{onSignup({name:su.name.trim()||su.email.trim().split('@')[0]||'New User',email:su.email.trim(),role:su.role,password:su.password});};
+  const quickFill=(u)=>{setPortal('member');setMode('signin');setSi({email:u.email,password:'password123',role:u.role});};
+
+  const seg=(val,label,icon)=>{const on=portal===val;return <button type="button" onClick={()=>{setPortal(val);setMode('signin');}}
+    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all"
+    style={{background:on?'#fff':'transparent',color:on?(val==='admin'?'#5B6BB5':'var(--primary)'):'var(--muted)',boxShadow:on?'0 1px 3px rgba(0,0,0,.08)':'none'}}>
+    <Icon d={icon} s={16}/>{label}</button>;};
+
+  return <div className="min-h-[100dvh] grid lg:grid-cols-2">
+    <div className="relative hidden lg:flex flex-col justify-between p-12 overflow-hidden" style={{background:portal==='admin'?'linear-gradient(150deg,#1e1b4b 0%,#3730a3 55%,#4338ca 100%)':'linear-gradient(150deg,#1C3A35 0%,#2A7F76 55%,#236A63 100%)',transition:'background .4s'}}>
+      <div className="absolute inset-0" style={{opacity:.12,backgroundImage:'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)',backgroundSize:'44px 44px'}}/>
+      <div className="absolute rounded-full" style={{width:420,height:420,right:-120,top:-120,background:portal==='admin'?'radial-gradient(circle,rgba(99,102,241,.4),transparent 70%)':'radial-gradient(circle,rgba(217,133,81,.32),transparent 70%)',transition:'background .4s'}}/>
+      <div className="relative flex items-center gap-2.5 text-white">
+        <div className="rounded-xl flex items-center justify-center" style={{width:40,height:40,background:'rgba(255,255,255,.14)',border:'1px solid rgba(255,255,255,.2)'}}><Icon d={I.hardhat} s={22}/></div>
+        <span className="font-bold text-lg tracking-tight">Konstructify</span>
+      </div>
+      <div className="relative text-white">
+        {portal==='admin'
+          ? <><h1 className="text-4xl font-bold leading-tight tracking-tight">Administrator<br/>control room.</h1>
+              <p className="mt-4 text-white/70 max-w-sm leading-relaxed">Super-user access to every project, module and role. Full oversight across the entire organisation.</p></>
+          : <><h1 className="text-4xl font-bold leading-tight tracking-tight">Build with<br/>total control.</h1>
+              <p className="mt-4 text-white/70 max-w-sm leading-relaxed">Projects, materials, labour, vendors and payments — one command centre for small & medium contractors.</p></>}
+        <div className="mt-8 flex gap-6">
+          {[['9','Modules'],['6','Roles'],['1','Source of truth']].map(x=><div key={x[1]}><div className="text-2xl font-bold mono">{x[0]}</div><div className="text-xs text-white/60 uppercase tracking-wider mt-0.5">{x[1]}</div></div>)}
+        </div>
+      </div>
+      <div className="relative text-white/50 text-xs">Interactive preview · in-browser demo data</div>
+    </div>
+
+    <div className="flex items-center justify-center p-6 sm:p-12 overflow-y-auto">
+      <div className="w-full max-w-sm">
+        {onBack&&<button onClick={onBack} className="btn btn-ghost text-sm mb-5" style={{padding:'4px 8px',marginLeft:-8}}><Icon d={I.back} s={16}/>Back to home</button>}
+        <div className="lg:hidden flex items-center gap-2.5 mb-8">
+          <div className="rounded-xl flex items-center justify-center text-white" style={{width:38,height:38,background:'var(--primary)'}}><Icon d={I.hardhat} s={20}/></div>
+          <span className="font-bold text-lg tracking-tight" style={{color:'var(--ink)'}}>Konstructify</span></div>
+
+        <div className="flex gap-1 p-1 rounded-xl mb-6" style={{background:'#eeece7'}}>
+          {seg('member','Team Member',I.user)}
+          {seg('admin','Administrator',I.shield)}
+        </div>
+
+        {portal==='admin' ? <div className="space-y-4">
+          <div className="flex items-center gap-2.5 mb-1">
+            <div className="rounded-xl flex items-center justify-center text-white" style={{width:36,height:36,background:'#5B6BB5'}}><Icon d={I.shield} s={18}/></div>
+            <div><h2 className="text-lg font-bold tracking-tight" style={{color:'var(--ink)'}}>Administrator sign in</h2>
+              <p className="text-xs" style={{color:'var(--muted)'}}>Super-user · full system access</p></div>
+          </div>
+          <Field label="Username"><input className="input" placeholder="admin" value={au} onChange={e=>setAu(e.target.value)}/></Field>
+          <Field label="Password"><input type="password" className="input" placeholder="••••••••" value={ap} onChange={e=>setAp(e.target.value)}/></Field>
+          <button type="button" onClick={submitAdmin} className="btn w-full justify-center" style={{background:'#5B6BB5',color:'#fff'}}><Icon d={I.lock} s={16}/>Sign in as Administrator</button>
+          <p className="text-xs text-center" style={{color:'var(--muted)'}}>Any username & password is accepted in this demo.</p>
+        </div>
+
+        : mode==='signin' ? <div className="space-y-4">
+          <div><h2 className="text-lg font-bold tracking-tight" style={{color:'var(--ink)'}}>Welcome back</h2>
+            <p className="text-xs mt-0.5" style={{color:'var(--muted)'}}>Sign in to your workspace.</p></div>
+          <Field label="Email"><input className="input" placeholder="you@company.com" value={si.email} onChange={e=>setSi({...si,email:e.target.value})}/></Field>
+          <Field label="Password"><input type="password" className="input" placeholder="••••••••" value={si.password} onChange={e=>setSi({...si,password:e.target.value})}/></Field>
+          <Field label="Sign in as role"><select className="input" value={si.role} onChange={e=>setSi({...si,role:e.target.value})}>{SIGNUP_ROLES.map(r=><option key={r} value={r}>{r.replace(/_/g,' ')}</option>)}</select></Field>
+          <button type="button" onClick={submitSignin} className="btn btn-p w-full justify-center"><Icon d={I.lock} s={16}/>Sign in</button>
+          <p className="text-sm text-center" style={{color:'var(--muted)'}}>New here? <span className="link" onClick={()=>setMode('signup')}>Create an account</span></p>
+        </div>
+
+        : <div className="space-y-4">
+          <div><h2 className="text-lg font-bold tracking-tight" style={{color:'var(--ink)'}}>Create your account</h2>
+            <p className="text-xs mt-0.5" style={{color:'var(--muted)'}}>Join your team's workspace.</p></div>
+          <Field label="Full name"><input className="input" placeholder="Your name" value={su.name} onChange={e=>setSu({...su,name:e.target.value})}/></Field>
+          <Field label="Email"><input className="input" placeholder="you@company.com" value={su.email} onChange={e=>setSu({...su,email:e.target.value})}/></Field>
+          <Field label="Role"><select className="input" value={su.role} onChange={e=>setSu({...su,role:e.target.value})}>{SIGNUP_ROLES.map(r=><option key={r} value={r}>{r.replace(/_/g,' ')}</option>)}</select></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Password"><input type="password" className="input" placeholder="••••••" value={su.password} onChange={e=>setSu({...su,password:e.target.value})}/></Field>
+            <Field label="Confirm"><input type="password" className="input" placeholder="••••••" value={su.confirm} onChange={e=>setSu({...su,confirm:e.target.value})}/></Field>
+          </div>
+          <button type="button" onClick={submitSignup} className="btn btn-p w-full justify-center"><Icon d={I.check} s={16}/>Create account & continue</button>
+          <p className="text-sm text-center" style={{color:'var(--muted)'}}>Already have an account? <span className="link" onClick={()=>setMode('signin')}>Sign in</span></p>
+        </div>}
+
+        {portal==='member'&&<div className="mt-7 pt-5" style={{borderTop:'1px solid var(--border)'}}>
+          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2.5" style={{color:'var(--muted)'}}>Demo accounts · tap to fill</p>
+          <div className="grid grid-cols-1 gap-1.5">
+            {users.filter(u=>u.role!=='ADMIN').map(u=><button key={u.id} type="button" onClick={()=>quickFill(u)} className="flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors" style={{border:'1px solid var(--border)'}}
+              onMouseEnter={e=>e.currentTarget.style.background='#faf9f7'} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+              <span className="text-xs" style={{color:'var(--ink-soft)'}}>{u.email}</span><Chip s={u.role}/></button>)}
+          </div>
+          <p className="text-xs mt-3" style={{color:'var(--muted)'}}>Any username & password is accepted — no validation in this demo.</p>
+        </div>}
+      </div>
+    </div>
+  </div>;
+}
+
+function App(){
+  const [db,setDb]=useState(seed); const [me,setMe]=useState(null); const [viewAs,setViewAs]=useState(null); const [view,setView]=useState('landing');
+  const [route,setRoute]=useState({name:'dashboard',arg:null}); const [toastMsg,setToastMsg]=useState(''); const [drawer,setDrawer]=useState(false);
+  const toast=(m)=>{setToastMsg(m);setTimeout(()=>setToastMsg(''),2200);};
+  const go=(name,arg)=>{setRoute({name,arg});setDrawer(false);};
+
+  const onAdminLogin=(username)=>{setMe({id:'admin',name:username&&username.length?username:'Administrator',email:(username||'admin')+'@konstructify.app',role:'ADMIN'});setViewAs(null);setRoute({name:'dashboard'});toast('Signed in as Administrator');};
+  const onMemberLogin=(email,role)=>{const existing=db.users.find(u=>u.email.toLowerCase()===String(email||'').toLowerCase());
+    const u=existing||{id:uid(),name:(email||'user').split('@')[0].replace(/\b\w/g,c=>c.toUpperCase()),email:email||'user@company.com',role};
+    if(!existing&&email) setDb(d=>({...d,users:[...d.users,u]}));
+    setMe(u);setViewAs(null);setRoute({name:'dashboard'});toast('Welcome, '+u.name.split(' ')[0]);};
+  const onSignup=(nu)=>{const user={id:uid(),...nu};setDb(d=>({...d,users:[...d.users,user]}));setMe(user);setViewAs(null);setRoute({name:'dashboard'});toast('Account created · welcome!');};
+
+  if(!me) return <><Toast msg={toastMsg}/>{view==='landing'
+    ? <Landing onEnter={()=>{setView('login');window.scrollTo(0,0);}} onSignup={()=>{setView('signup');window.scrollTo(0,0);}}/>
+    : <Login startMode={view==='signup'?'signup':'signin'} onBack={()=>{setView('landing');window.scrollTo(0,0);}} users={db.users} onAdminLogin={onAdminLogin} onMemberLogin={onMemberLogin} onSignup={onSignup}/>}</>;
+
+  const isAdmin=me.role==='ADMIN';
+  const effMe=(isAdmin&&viewAs)?{...me,role:viewAs}:me;
+  const allowed=(n)=>effMe.role==='ADMIN'||n.roles==='all'||n.roles.includes(effMe.role);
+  const unread=db.notifications.filter(n=>n.userId===me.id&&!n.isRead).length;
+  const ctx={db,setDb,me:effMe,go,toast};
+  const S={dashboard:<Dashboard/>,projects:<Projects/>,project:<ProjectDetail id={route.arg}/>,tasks:<Tasks/>,materials:<Materials/>,inventory:<Inventory/>,requests:<MaterialRequests/>,vendors:<Vendors/>,pos:<PurchaseOrders/>,invoices:<Invoices/>,payments:<Payments/>,attendance:<Attendance/>,reports:<Reports/>,users:<Users/>,notifications:<Notifications/>};
+  const screen=S[route.name]||<Dashboard/>;
+  const activeK=route.name==='project'?'projects':route.name;
+
+  const SidebarInner=()=><>
+    <div className="px-5 py-4 flex items-center justify-between" style={{borderBottom:'1px solid rgba(255,255,255,.08)'}}>
+      <div className="flex items-center gap-2.5 text-white"><div className="rounded-lg flex items-center justify-center" style={{width:32,height:32,background:'var(--accent)'}}><Icon d={I.hardhat} s={18}/></div><span className="font-bold tracking-tight">Konstructify</span></div>
+      <button className="lg:hidden text-slate-400" onClick={()=>setDrawer(false)}><Icon d={I.x} s={20}/></button>
+    </div>
+    <nav className="flex-1 overflow-y-auto py-3 px-3">
+      {GROUPS.map(g=>{const items=NAV.filter(n=>g.keys.includes(n.k)&&allowed(n));if(!items.length)return null;
+        return <div key={g.title} className="mb-4">
+          <p className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[.12em]" style={{color:'var(--sidebar-soft)'}}>{g.title}</p>
+          <div className="space-y-0.5">{items.map(n=>{const on=activeK===n.k;return <button key={n.k} onClick={()=>go(n.k)}
+            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors" style={{background:on?'rgba(217,133,81,.20)':'transparent',color:on?'#fff':'#AEC1BC'}}
+            onMouseEnter={e=>{if(!on)e.currentTarget.style.background='rgba(255,255,255,.05)';}} onMouseLeave={e=>{if(!on)e.currentTarget.style.background='transparent';}}>
+            <span style={{color:on?'var(--accent)':'#7e948f'}}><Icon d={n.icon} s={17}/></span><span className="flex-1 text-left">{n.label}</span>
+            {n.k==='notifications'&&unread>0&&<span className="text-[10px] font-bold rounded-full flex items-center justify-center text-white" style={{minWidth:18,height:18,padding:'0 5px',background:'var(--accent)'}}>{unread}</span>}
+          </button>;})}</div>
+        </div>;})}
+    </nav>
+    <div className="p-3" style={{borderTop:'1px solid rgba(255,255,255,.08)'}}>
+      <div className="flex items-center gap-2.5 px-2 py-1.5">
+        <div className="rounded-full flex items-center justify-center text-white text-sm font-semibold shrink-0" style={{width:34,height:34,background:isAdmin?'#5B6BB5':'var(--primary)'}}>{isAdmin?<Icon d={I.shield} s={16}/>:me.name[0]}</div>
+        <div className="min-w-0 flex-1"><div className="text-white text-sm font-medium truncate">{me.name}</div><div className="text-xs truncate" style={{color:'var(--sidebar-soft)'}}>{isAdmin?'Super User':me.role.replace(/_/g,' ')}</div></div>
+        <button onClick={()=>{setMe(null);setViewAs(null);setView('login');}} className="text-slate-400 hover:text-white transition-colors" title="Sign out"><Icon d={I.logout} s={17}/></button>
+      </div>
+    </div>
+  </>;
+
+  return <AppCtx.Provider value={ctx}>
+    <Toast msg={toastMsg}/>
+    <div className="flex h-[100dvh] overflow-hidden">
+      {drawer&&<div className="fixed inset-0 z-30 lg:hidden overlay" style={{background:'rgba(15,23,42,.5)'}} onClick={()=>setDrawer(false)}/>}
+      <aside className={"fixed lg:static inset-y-0 left-0 z-40 w-64 flex flex-col shrink-0 lg:translate-x-0 transition-transform duration-200 "+(drawer?'translate-x-0':'-translate-x-full')} style={{background:'var(--sidebar)'}}>
+        <SidebarInner/>
+      </aside>
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+        <header className="flex items-center justify-between gap-2 px-4 sm:px-6 h-14 shrink-0" style={{borderBottom:'1px solid var(--border)',background:'rgba(255,255,255,.85)',backdropFilter:'blur(8px)'}}>
+          <div className="flex items-center gap-2 min-w-0">
+            <button className="lg:hidden -ml-1 p-1" style={{color:'var(--ink-soft)'}} onClick={()=>setDrawer(true)}><Icon d={I.menu} s={22}/></button>
+            <span className="font-bold text-sm lg:hidden truncate" style={{color:'var(--ink)'}}>Konstructify</span>
+            <span className="hidden lg:flex items-center gap-1.5 text-xs" style={{color:'var(--muted)'}}><span className="rounded-full" style={{width:7,height:7,background:'var(--ok)'}}/>Interactive preview · demo data</span>
+          </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button onClick={()=>go('notifications')} className="relative btn-ghost btn lg:hidden" style={{padding:7}}><Icon d={I.bell} s={19}/>{unread>0&&<span className="absolute top-0.5 right-0.5 rounded-full" style={{width:8,height:8,background:'var(--accent)'}}/>}</button>
+            <div className="flex items-center gap-2">
+              <div className="rounded-full flex items-center justify-center text-white text-xs font-semibold" style={{width:30,height:30,background:isAdmin?'#5B6BB5':'var(--primary)'}}>{isAdmin?<Icon d={I.shield} s={15}/>:me.name[0]}</div>
+              <div className="hidden sm:block leading-tight"><div className="text-xs font-semibold" style={{color:'var(--ink)'}}>{me.name.split(' ')[0]}</div><div className="text-[11px]" style={{color:'var(--muted)'}}>{isAdmin?'Super User':me.role.replace(/_/g,' ')}</div></div>
+            </div>
+            <button onClick={()=>{setMe(null);setViewAs(null);setRoute({name:'dashboard'});setView('login');}} className="btn btn-s" style={{padding:'7px 12px'}} title="Log out"><Icon d={I.logout} s={16}/><span className="hidden sm:inline">Log out</span></button>
+          </div>
+        </header>
+        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6" style={{background:'var(--bg)'}}>{screen}</main>
+      </div>
+    </div>
+  </AppCtx.Provider>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
